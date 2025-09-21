@@ -25,20 +25,44 @@ A sleek, modern frontend for the AI-powered storyboard generator built with Next
 
 - Node.js (v18 or higher)
 - npm or yarn
+- Python 3.8+ (for backend)
+- Git
 
-### Installation
+### Installation from GitHub
 
-1. **Install dependencies:**
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/armanmarkarian/StorylineBRH.git
+   cd StorylineBRH
+   ```
+
+2. **Set up environment variables:**
+   ```bash
+   # Create .env file
+   touch .env
+   ```
+   
+   Add your Gemini API key to `.env`:
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key_here
+   ```
+
+3. **Install Python dependencies (Backend):**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Install Node.js dependencies (Frontend):**
    ```bash
    npm install
    ```
 
-2. **Start the development server:**
+5. **Start the development server:**
    ```bash
    npm run dev
    ```
 
-3. **Open your browser:**
+6. **Open your browser:**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
 ### Windows Users
