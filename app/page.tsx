@@ -178,19 +178,6 @@ export default function Home() {
         <section className="py-16">
           <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-12 min-h-[400px] flex items-center justify-center">
             <div className="text-center space-y-8">
-              {/* Geometric Logo Placeholder */}
-              <div className="flex justify-center space-x-4">
-                <div className="w-32 h-32 bg-white dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                  <div className="w-8 h-8 bg-gray-300 dark:bg-gray-500 rounded"></div>
-                </div>
-                <div className="w-32 h-32 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center">
-                  <div className="w-8 h-8 bg-gray-300 dark:bg-gray-500 rounded-full"></div>
-                </div>
-                <div className="w-32 h-32 bg-white dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                  <div className="w-8 h-8 bg-gray-300 dark:bg-gray-500 transform rotate-45"></div>
-                </div>
-              </div>
-              
               {/* Storyboard Prompt Section */}
               <div className="max-w-2xl mx-auto space-y-6">
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -362,16 +349,18 @@ export default function Home() {
             </div>
             
             <div className="max-w-4xl mx-auto">
-              <div className="aspect-video bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
-                <div className="text-center space-y-4">
-                  <Star className="h-16 w-16 text-gray-400 mx-auto" />
-                  <p className="text-xl font-semibold text-gray-700 dark:text-gray-300">
-                    Example Storyboard Coming Soon
-                  </p>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    See how your ideas come to life
-                  </p>
-                </div>
+              <div className="aspect-video rounded-lg overflow-hidden">
+                <iframe 
+                  title="vimeo-player" 
+                  src="https://player.vimeo.com/video/1120553470?h=70ba54d79c" 
+                  width="640" 
+                  height="360" 
+                  frameBorder="0" 
+                  referrerPolicy="strict-origin-when-cross-origin" 
+                  allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" 
+                  allowFullScreen
+                  className="w-full h-full"
+                ></iframe>
               </div>
             </div>
           </div>
