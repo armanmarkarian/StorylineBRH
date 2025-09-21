@@ -1,36 +1,36 @@
 {
-  "prompt": "Steve is having a fun day at the village. He and the villagers are playing hide and seek.",
+  "prompt": "Steve is having a fun day at the village. He is playing hide and seek with the villagers.",
   "panels": [
     {
-      "panel": 1,
+      "panel_number": 1,
       "shot_type": "Wide Shot",
       "camera_angle": "High angle",
-      "description": "High angle wide shot of the village (village.jpg), showing the thatched roofs and cobblestone streets. Steve (steve.png), a young man with bright clothing, is partially hidden behind a large, overflowing flower barrel near the village well.  Other villagers, styled similarly to the reference image (village.jpg) in terms of clothing and overall aesthetic, are visible, some looking around playfully, others peeking from behind buildings. The overall tone is bright and sunny."
+      "description": "A wide shot of the village (village.jpg) from a slightly elevated position.  Steve (steve.png), looking mischievous, is partially hidden behind a large barrel near the village well. Several villagers, depicted in a style consistent with the village.jpg image, are searching around the town square, their expressions a mix of curiosity and playful determination. The overall tone is bright and sunny."
     },
     {
-      "panel": 2,
+      "panel_number": 2,
       "shot_type": "Medium Shot",
       "camera_angle": "Eye-level",
-      "description": "Eye-level medium shot focusing on Steve (steve.png), who is slightly peeking from behind the flower barrel.  He's grinning mischievously.  A young villager girl (similar style to those in village.jpg) is seen searching nearby, her brow furrowed in concentration. The background is blurred but still shows the vibrant village atmosphere (village.jpg)."
+      "description": "Medium shot focusing on Steve (steve.png) peeking from behind the barrel.  His face is partially obscured, adding to the playful suspense.  A villager (consistent with village.jpg style) is walking past the barrel, oblivious to Steve's presence. The background shows a blurry but identifiable section of the village (village.jpg), focusing the viewer's attention on Steve and the villager."
     },
     {
-      "panel": 3,
+      "panel_number": 3,
       "shot_type": "Close-up",
       "camera_angle": "Low angle",
-      "description": "Close-up shot from a low angle, looking up at a villager (similar style to those in village.jpg) who has just spotted Steve (steve.png). The villager's eyes are wide with surprise and amusement. Steve's face is partially visible, still maintaining a playful expression. The focus is on their surprised and happy reactions."
+      "description": "Close-up on Steve's (steve.png) face, slightly muffled laughter is visible.  A mischievous glint is in his eyes as he watches a group of villagers (village.jpg style) search frantically near a haystack. The camera angle is from a slightly lower position, emphasizing Steve's playful dominance in the game."
     },
     {
-      "panel": 4,
+      "panel_number": 4,
       "shot_type": "Wide Shot",
       "camera_angle": "Eye-level",
-      "description": "Eye-level wide shot of Steve (steve.png) and the villagers (similar style to those in village.jpg) laughing together in the village square.  Everyone is relaxed and happy, emphasizing the fun and playful atmosphere. The village setting (village.jpg) is clearly visible, filled with bright sunlight. Steve is now clearly visible and running playfully towards the group."
+      "description": "Wide shot of the village square (village.jpg). Steve (steve.png) is now revealed, standing with his arms raised in playful surrender, surrounded by the villagers who have found him.  Everyone is laughing, indicating a happy and successful game of hide-and-seek. The overall tone is jubilant and lighthearted, reflecting the fun atmosphere of the village."
     }
   ],
   "images": [
-    null,
-    null,
-    null,
-    null
+    "storyboard_images/panel_1.png",
+    "storyboard_images/panel_2.png",
+    "storyboard_images/panel_3.png",
+    "storyboard_images/panel_4.png"
   ],
   "reference_images": [
     "steve.png",

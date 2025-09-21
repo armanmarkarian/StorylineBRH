@@ -14,6 +14,7 @@ import base64
 import time
 from typing import List, Dict, Optional
 import google.generativeai as genai
+import PIL.Image
 
 class StoryboardGenerator:
     def __init__(self, api_key: str):
@@ -84,7 +85,7 @@ Return as JSON array with {num_panels} panels."""
             return self._create_fallback_panels(user_prompt, num_panels)
     
     def _generate_images(self, panels: List[Dict], reference_images: List[str] = None) -> List[str]:
-        """Generate images for each panel."""
+        """Generate images for each panel using Gemini 2.5 Flash Image Preview."""
         
         print(f"  🎨 Generating {len(panels)} images...")
         images = []
@@ -96,25 +97,26 @@ Return as JSON array with {num_panels} panels."""
                 # Create prompt
                 prompt = f"{panel['description']}, {panel['shot_type']}, {panel['camera_angle']}, high quality, detailed, cinematic"
                 
-                # Prepare content
+                # Prepare content - start with text prompt
                 content_parts = [prompt]
                 
-                # Add reference images
+                # Add reference images using PIL (if any)
                 if reference_images:
                     for ref_img in reference_images:
                         if os.path.exists(ref_img):
-                            with open(ref_img, 'rb') as f:
-                                image_data = base64.b64encode(f.read()).decode()
-                                content_parts.append({
-                                    "mime_type": "image/png",
-                                    "data": image_data
-                                })
+                            try:
+                                # Open image with PIL for better compatibility
+                                pil_image = PIL.Image.open(ref_img)
+                                content_parts.append(pil_image)
+                                print(f"    📎 Added reference: {os.path.basename(ref_img)}")
+                            except Exception as e:
+                                print(f"    ⚠️ Could not load reference image {ref_img}: {e}")
                 
-                # Generate image
+                # Generate image with correct response modalities
                 response = self.image_model.generate_content(
                     content_parts,
                     generation_config={
-                        "response_modalities": ["IMAGE"]
+                        "response_modalities": ["TEXT", "IMAGE"]  # Fixed: both TEXT and IMAGE
                     }
                 )
                 
@@ -122,6 +124,10 @@ Return as JSON array with {num_panels} panels."""
                 if response.candidates and response.candidates[0].content.parts:
                     for part in response.candidates[0].content.parts:
                         if hasattr(part, 'inline_data') and part.inline_data:
+                            # Debug: print the data type
+                            print(f"    🔍 Image data type: {type(part.inline_data.data)}")
+                            print(f"    🔍 Image data length: {len(part.inline_data.data)}")
+                            
                             image_path = self._save_image(part.inline_data.data, f"panel_{i+1}")
                             if image_path:
                                 images.append(image_path)
@@ -129,43 +135,50 @@ Return as JSON array with {num_panels} panels."""
                                 break
                     else:
                         images.append(None)
-                        print(f"    ❌ No image in response")
+                        print(f"    ❌ No image in response parts")
                 else:
                     images.append(None)
-                    print(f"    ❌ No response")
+                    print(f"    ❌ No response candidates")
                     
             except Exception as e:
                 print(f"    ❌ Error: {e}")
                 images.append(None)
             
-            # Wait between requests
+            # Wait between requests to avoid rate limits
             if i < len(panels) - 1:
-                time.sleep(2)
+                time.sleep(3)
         
         return images
     
-    def _save_image(self, image_data: str, filename: str) -> str:
-        """Save base64 image data to file."""
+    def _save_image(self, image_data, filename: str) -> str:
+        """Save image data to file."""
         
-        # Create output directory
-        os.makedirs("storyboard_images", exist_ok=True)
-        
-        # Clean and decode the base64 data
-        clean_data = image_data.strip().replace('\n', '').replace('\r', '').replace(' ', '')
-        
-        # Add padding if needed
-        missing_padding = len(clean_data) % 4
-        if missing_padding:
-            clean_data += '=' * (4 - missing_padding)
-        
-        # Decode and save
-        decoded_data = base64.b64decode(clean_data)
-        file_path = f"storyboard_images/{filename}.png"
-        
-        with open(file_path, 'wb') as f:
-            f.write(decoded_data)
-        
-        return file_path
+        try:
+            # Create output directory
+            os.makedirs("storyboard_images", exist_ok=True)
+            
+            # Handle different data types
+            if isinstance(image_data, bytes):
+                # If it's already bytes, use it directly (this is the correct case for Gemini 2.5)
+                decoded_data = image_data
+            elif isinstance(image_data, str):
+                # If it's a string, it's base64 encoded
+                decoded_data = base64.b64decode(image_data)
+            else:
+                # Try to convert to string first, then decode
+                decoded_data = base64.b64decode(str(image_data))
+            
+            # Save image
+            file_path = f"storyboard_images/{filename}.png"
+            with open(file_path, 'wb') as f:
+                f.write(decoded_data)
+            
+            print(f"    💾 Image saved: {len(decoded_data)} bytes")
+            return file_path
+            
+        except Exception as e:
+            print(f"    ❌ Error saving image: {e}")
+            return None
     
     def _create_fallback_panels(self, user_prompt: str, num_panels: int) -> List[Dict]:
         """Create fallback panels if JSON parsing fails."""
