@@ -118,10 +118,30 @@ Return as JSON array with {num_panels} panels."""
                     }
                 )
                 
+                # Debug: Check response structure
+                print(f"    🔍 Response type: {type(response)}")
+                print(f"    🔍 Has candidates: {hasattr(response, 'candidates')}")
+                if hasattr(response, 'candidates') and response.candidates:
+                    print(f"    🔍 Number of candidates: {len(response.candidates)}")
+                    print(f"    🔍 First candidate type: {type(response.candidates[0])}")
+                    if hasattr(response.candidates[0], 'content'):
+                        print(f"    🔍 Content type: {type(response.candidates[0].content)}")
+                        if hasattr(response.candidates[0].content, 'parts'):
+                            print(f"    🔍 Number of parts: {len(response.candidates[0].content.parts)}")
+                            for j, part in enumerate(response.candidates[0].content.parts):
+                                print(f"    🔍 Part {j}: {type(part)}")
+                                print(f"    🔍 Part {j} attributes: {[attr for attr in dir(part) if not attr.startswith('_')]}")
+                                if hasattr(part, 'inline_data'):
+                                    print(f"    🔍 Part {j} has inline_data: {part.inline_data is not None}")
+                                    if part.inline_data:
+                                        print(f"    🔍 Part {j} inline_data type: {type(part.inline_data)}")
+                                        print(f"    🔍 Part {j} inline_data attributes: {[attr for attr in dir(part.inline_data) if not attr.startswith('_')]}")
+                
                 # Extract and save image
                 if response.candidates and response.candidates[0].content.parts:
                     for part in response.candidates[0].content.parts:
                         if hasattr(part, 'inline_data') and part.inline_data:
+                            print(f"    🔍 Found inline_data, MIME type: {getattr(part.inline_data, 'mime_type', 'unknown')}")
                             image_path = self._save_image(part.inline_data.data, f"panel_{i+1}")
                             if image_path:
                                 images.append(image_path)
@@ -151,14 +171,42 @@ Return as JSON array with {num_panels} panels."""
             # Create output directory
             os.makedirs("storyboard_images", exist_ok=True)
             
+            # Debug: Check the image data
+            print(f"    🔍 Image data length: {len(image_data)} characters")
+            print(f"    🔍 First 50 chars: {image_data[:50]}")
+            
             # Decode and save
             decoded_data = base64.b64decode(image_data)
-            file_path = f"storyboard_images/{filename}.png"
+            print(f"    🔍 Decoded size: {len(decoded_data)} bytes")
+            print(f"    🔍 First 20 bytes: {decoded_data[:20]}")
+            
+            # Check if it looks like a valid image
+            if len(decoded_data) < 100:
+                print(f"    ⚠️ Image data is very small: {len(decoded_data)} bytes")
+                return None
+            
+            # Try to detect format
+            if decoded_data.startswith(b'\x89PNG'):
+                print(f"    📊 Detected PNG format")
+                file_path = f"storyboard_images/{filename}.png"
+            elif decoded_data.startswith(b'\xff\xd8\xff'):
+                print(f"    📊 Detected JPEG format")
+                file_path = f"storyboard_images/{filename}.jpg"
+            else:
+                print(f"    ⚠️ Unknown format, saving as PNG")
+                file_path = f"storyboard_images/{filename}.png"
             
             with open(file_path, 'wb') as f:
                 f.write(decoded_data)
             
-            return file_path
+            # Verify file was created
+            if os.path.exists(file_path):
+                file_size = os.path.getsize(file_path)
+                print(f"    ✅ Saved: {file_path} ({file_size} bytes)")
+                return file_path
+            else:
+                print(f"    ❌ File was not created")
+                return None
             
         except Exception as e:
             print(f"    ❌ Save error: {e}")
