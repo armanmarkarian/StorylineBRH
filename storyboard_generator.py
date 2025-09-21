@@ -142,11 +142,28 @@ Return as JSON array with {num_panels} panels."""
                     for part in response.candidates[0].content.parts:
                         if hasattr(part, 'inline_data') and part.inline_data:
                             print(f"    🔍 Found inline_data, MIME type: {getattr(part.inline_data, 'mime_type', 'unknown')}")
-                            image_path = self._save_image(part.inline_data.data, f"panel_{i+1}")
-                            if image_path:
-                                images.append(image_path)
-                                print(f"    ✅ Saved: {image_path}")
-                                break
+                            
+                            # Try different ways to access the data
+                            try:
+                                # Method 1: Direct access
+                                image_data = part.inline_data.data
+                                print(f"    🔍 Method 1 - Direct access: {len(image_data)} chars")
+                            except:
+                                try:
+                                    # Method 2: Get as bytes
+                                    image_data = part.inline_data.data.encode('utf-8')
+                                    print(f"    🔍 Method 2 - As bytes: {len(image_data)} bytes")
+                                except:
+                                    # Method 3: Try different attribute
+                                    image_data = getattr(part.inline_data, 'data', None)
+                                    print(f"    🔍 Method 3 - Getattr: {len(image_data) if image_data else 'None'}")
+                            
+                            if image_data:
+                                image_path = self._save_image(image_data, f"panel_{i+1}")
+                                if image_path:
+                                    images.append(image_path)
+                                    print(f"    ✅ Saved: {image_path}")
+                                    break
                     else:
                         images.append(None)
                         print(f"    ❌ No image in response")
@@ -173,39 +190,54 @@ Return as JSON array with {num_panels} panels."""
             
             # Debug: Check the image data
             print(f"    🔍 Image data length: {len(image_data)} characters")
-            print(f"    🔍 First 50 chars: {image_data[:50]}")
             
-            # Decode and save
-            decoded_data = base64.b64decode(image_data)
-            print(f"    🔍 Decoded size: {len(decoded_data)} bytes")
-            print(f"    🔍 First 20 bytes: {decoded_data[:20]}")
+            # The issue is that the base64 data might be corrupted or truncated
+            # Let's try to handle this more carefully
             
-            # Check if it looks like a valid image
-            if len(decoded_data) < 100:
-                print(f"    ⚠️ Image data is very small: {len(decoded_data)} bytes")
-                return None
+            # Clean the base64 data - remove any whitespace or newlines
+            clean_data = image_data.strip().replace('\n', '').replace('\r', '').replace(' ', '')
+            print(f"    🔍 Cleaned data length: {len(clean_data)} characters")
             
-            # Try to detect format
-            if decoded_data.startswith(b'\x89PNG'):
-                print(f"    📊 Detected PNG format")
-                file_path = f"storyboard_images/{filename}.png"
-            elif decoded_data.startswith(b'\xff\xd8\xff'):
-                print(f"    📊 Detected JPEG format")
-                file_path = f"storyboard_images/{filename}.jpg"
-            else:
-                print(f"    ⚠️ Unknown format, saving as PNG")
-                file_path = f"storyboard_images/{filename}.png"
-            
-            with open(file_path, 'wb') as f:
-                f.write(decoded_data)
-            
-            # Verify file was created
-            if os.path.exists(file_path):
-                file_size = os.path.getsize(file_path)
-                print(f"    ✅ Saved: {file_path} ({file_size} bytes)")
-                return file_path
-            else:
-                print(f"    ❌ File was not created")
+            # Try to decode with padding if needed
+            try:
+                # Add padding if needed
+                missing_padding = len(clean_data) % 4
+                if missing_padding:
+                    clean_data += '=' * (4 - missing_padding)
+                
+                decoded_data = base64.b64decode(clean_data)
+                print(f"    🔍 Decoded size: {len(decoded_data)} bytes")
+                
+                # Check if it looks like a valid image
+                if len(decoded_data) < 1000:  # Increased threshold
+                    print(f"    ⚠️ Image data is too small: {len(decoded_data)} bytes")
+                    return None
+                
+                # Check for valid image headers
+                if decoded_data.startswith(b'\x89PNG'):
+                    print(f"    📊 Detected PNG format")
+                    file_path = f"storyboard_images/{filename}.png"
+                elif decoded_data.startswith(b'\xff\xd8\xff'):
+                    print(f"    📊 Detected JPEG format")
+                    file_path = f"storyboard_images/{filename}.jpg"
+                else:
+                    print(f"    ⚠️ Unknown format, saving as PNG")
+                    file_path = f"storyboard_images/{filename}.png"
+                
+                with open(file_path, 'wb') as f:
+                    f.write(decoded_data)
+                
+                # Verify file was created
+                if os.path.exists(file_path):
+                    file_size = os.path.getsize(file_path)
+                    print(f"    ✅ Saved: {file_path} ({file_size} bytes)")
+                    return file_path
+                else:
+                    print(f"    ❌ File was not created")
+                    return None
+                    
+            except Exception as decode_error:
+                print(f"    ❌ Base64 decode error: {decode_error}")
                 return None
             
         except Exception as e:
