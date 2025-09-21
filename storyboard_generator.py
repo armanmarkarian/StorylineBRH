@@ -120,13 +120,44 @@ Return as JSON array with {num_panels} panels."""
                                         "data": image_data
                                     })
                     
-                    # Generate image
-                    response = self.image_model.generate_content(
-                        content_parts,
-                        generation_config={
-                            "response_modalities": ["TEXT", "IMAGE"]
-                        }
-                    )
+                    # Generate image - try different approaches
+                    response = None
+                    
+                    # Approach 1: Simple prompt without reference images first
+                    try:
+                        print(f"    🔄 Trying simple prompt approach...")
+                        simple_prompt = f"Generate an image: {image_prompt}"
+                        response = self.image_model.generate_content(
+                            simple_prompt,
+                            generation_config={
+                                "response_modalities": ["IMAGE"]
+                            }
+                        )
+                        print(f"    ✅ Simple prompt approach worked")
+                    except Exception as e1:
+                        print(f"    ⚠️ Simple prompt failed: {e1}")
+                        
+                        # Approach 2: With reference images
+                        try:
+                            print(f"    🔄 Trying with reference images...")
+                            response = self.image_model.generate_content(
+                                content_parts,
+                                generation_config={
+                                    "response_modalities": ["IMAGE"]
+                                }
+                            )
+                            print(f"    ✅ Reference images approach worked")
+                        except Exception as e2:
+                            print(f"    ⚠️ Reference images failed: {e2}")
+                            
+                            # Approach 3: No generation config
+                            try:
+                                print(f"    🔄 Trying without generation config...")
+                                response = self.image_model.generate_content(content_parts)
+                                print(f"    ✅ No config approach worked")
+                            except Exception as e3:
+                                print(f"    ❌ All approaches failed: {e3}")
+                                raise e3
                     
                     # Debug: Print response structure
                     print(f"    🔍 Response has {len(response.candidates) if response.candidates else 0} candidates")
@@ -198,36 +229,52 @@ Return as JSON array with {num_panels} panels."""
             decoded_data = base64.b64decode(image_data)
             print(f"    📊 Decoded image size: {len(decoded_data)} bytes")
             
+            # Check if the data looks like a valid image
+            if len(decoded_data) < 100:
+                print(f"    ⚠️ Image data seems too small: {len(decoded_data)} bytes")
+                return None
+            
             # Try to determine file extension from data
             file_extension = ".png"  # Default to PNG
             
             # Check for common image format headers
             if decoded_data.startswith(b'\xff\xd8\xff'):
                 file_extension = ".jpg"
+                print(f"    📊 Detected JPEG format")
             elif decoded_data.startswith(b'\x89PNG'):
                 file_extension = ".png"
+                print(f"    📊 Detected PNG format")
             elif decoded_data.startswith(b'RIFF') and b'WEBP' in decoded_data[:12]:
                 file_extension = ".webp"
+                print(f"    📊 Detected WEBP format")
+            else:
+                print(f"    ⚠️ Unknown format, using PNG")
+                # Check first few bytes for debugging
+                print(f"    🔍 First 20 bytes: {decoded_data[:20]}")
             
             # Save image
             file_path = f"storyboard_images/{filename}{file_extension}"
             with open(file_path, 'wb') as f:
                 f.write(decoded_data)
             
-            print(f"    📊 Saved as: {file_extension}")
-            return file_path
+            print(f"    ✅ Saved: {file_path}")
+            
+            # Verify the file was saved correctly
+            if os.path.exists(file_path):
+                file_size = os.path.getsize(file_path)
+                print(f"    📊 File size: {file_size} bytes")
+                if file_size > 0:
+                    return file_path
+                else:
+                    print(f"    ❌ File is empty")
+                    return None
+            else:
+                print(f"    ❌ File was not created")
+                return None
             
         except Exception as e:
             print(f"    ❌ Error saving image: {e}")
-            # Fallback: save as PNG anyway
-            file_path = f"storyboard_images/{filename}.png"
-            try:
-                with open(file_path, 'wb') as f:
-                    f.write(base64.b64decode(image_data))
-                return file_path
-            except Exception as e2:
-                print(f"    ❌ Fallback save also failed: {e2}")
-                return None
+            return None
     
     def _create_fallback_panels(self, user_prompt: str, num_panels: int) -> List[Dict]:
         """Create fallback panels if JSON parsing fails."""
