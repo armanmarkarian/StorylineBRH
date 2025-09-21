@@ -84,196 +84,84 @@ Return as JSON array with {num_panels} panels."""
             return self._create_fallback_panels(user_prompt, num_panels)
     
     def _generate_images(self, panels: List[Dict], reference_images: List[str] = None) -> List[str]:
-        """Generate images for each panel with rate limiting and retry logic."""
+        """Generate images for each panel."""
         
-        print(f"  🎨 Generating {len(panels)} images with rate limiting...")
+        print(f"  🎨 Generating {len(panels)} images...")
         images = []
         
         for i, panel in enumerate(panels):
             print(f"  🎨 Generating image {i+1}/{len(panels)}...")
             
-            # Create prompt for this specific panel
-            image_prompt = f"{panel['description']}, {panel['shot_type']}, {panel['camera_angle']}, high quality, detailed, cinematic"
-            
-            # Add reference image context
-            if reference_images:
-                image_prompt += f", consistent with reference images: {', '.join([os.path.basename(img) for img in reference_images])}"
-            
-            # Try to generate image with retry logic
-            success = False
-            max_retries = 3
-            retry_delay = 2  # Start with 2 seconds
-            
-            for attempt in range(max_retries):
-                try:
-                    # Prepare content with reference images
-                    content_parts = [image_prompt]
-                    
-                    # Add reference images to the content
-                    if reference_images:
-                        for ref_img in reference_images:
-                            if os.path.exists(ref_img):
-                                with open(ref_img, 'rb') as f:
-                                    image_data = base64.b64encode(f.read()).decode()
-                                    content_parts.append({
-                                        "mime_type": "image/png",
-                                        "data": image_data
-                                    })
-                    
-                    # Generate image - try different approaches
-                    response = None
-                    
-                    # Approach 1: Simple prompt without reference images first
-                    try:
-                        print(f"    🔄 Trying simple prompt approach...")
-                        simple_prompt = f"Generate an image: {image_prompt}"
-                        response = self.image_model.generate_content(
-                            simple_prompt,
-                            generation_config={
-                                "response_modalities": ["IMAGE"]
-                            }
-                        )
-                        print(f"    ✅ Simple prompt approach worked")
-                    except Exception as e1:
-                        print(f"    ⚠️ Simple prompt failed: {e1}")
-                        
-                        # Approach 2: With reference images
-                        try:
-                            print(f"    🔄 Trying with reference images...")
-                            response = self.image_model.generate_content(
-                                content_parts,
-                                generation_config={
-                                    "response_modalities": ["IMAGE"]
-                                }
-                            )
-                            print(f"    ✅ Reference images approach worked")
-                        except Exception as e2:
-                            print(f"    ⚠️ Reference images failed: {e2}")
-                            
-                            # Approach 3: No generation config
-                            try:
-                                print(f"    🔄 Trying without generation config...")
-                                response = self.image_model.generate_content(content_parts)
-                                print(f"    ✅ No config approach worked")
-                            except Exception as e3:
-                                print(f"    ❌ All approaches failed: {e3}")
-                                raise e3
-                    
-                    # Debug: Print response structure
-                    print(f"    🔍 Response has {len(response.candidates) if response.candidates else 0} candidates")
-                    if response.candidates:
-                        print(f"    🔍 First candidate has {len(response.candidates[0].content.parts) if response.candidates[0].content.parts else 0} parts")
-                    
-                    # Extract image data
-                    if response.candidates and response.candidates[0].content.parts:
-                        for part_idx, part in enumerate(response.candidates[0].content.parts):
-                            print(f"    🔍 Part {part_idx}: type={type(part).__name__}")
-                            if hasattr(part, 'inline_data') and part.inline_data:
-                                # Debug: Print image data info
-                                image_data = part.inline_data.data
-                                print(f"    📊 Image data length: {len(image_data)} characters")
-                                print(f"    📊 MIME type: {part.inline_data.mime_type}")
-                                
-                                # Save image
-                                image_path = self._save_image(image_data, f"panel_{i+1}")
-                                if image_path:
-                                    images.append(image_path)
-                                    print(f"    ✅ Saved: {image_path}")
-                                    success = True
-                                    break
-                                else:
-                                    print(f"    ❌ Failed to save image for panel {i+1}")
-                            elif hasattr(part, 'text'):
-                                print(f"    📝 Text part: {part.text[:100]}...")
-                            else:
-                                print(f"    ❓ Unknown part type: {dir(part)}")
-                    
-                    if success:
-                        break
+            try:
+                # Create prompt
+                prompt = f"{panel['description']}, {panel['shot_type']}, {panel['camera_angle']}, high quality, detailed, cinematic"
+                
+                # Prepare content
+                content_parts = [prompt]
+                
+                # Add reference images
+                if reference_images:
+                    for ref_img in reference_images:
+                        if os.path.exists(ref_img):
+                            with open(ref_img, 'rb') as f:
+                                image_data = base64.b64encode(f.read()).decode()
+                                content_parts.append({
+                                    "mime_type": "image/png",
+                                    "data": image_data
+                                })
+                
+                # Generate image
+                response = self.image_model.generate_content(
+                    content_parts,
+                    generation_config={
+                        "response_modalities": ["IMAGE"]
+                    }
+                )
+                
+                # Extract and save image
+                if response.candidates and response.candidates[0].content.parts:
+                    for part in response.candidates[0].content.parts:
+                        if hasattr(part, 'inline_data') and part.inline_data:
+                            image_path = self._save_image(part.inline_data.data, f"panel_{i+1}")
+                            if image_path:
+                                images.append(image_path)
+                                print(f"    ✅ Saved: {image_path}")
+                                break
                     else:
-                        print(f"    ⚠️ No image generated for panel {i+1}, attempt {attempt+1}")
-                        
-                except Exception as e:
-                    error_msg = str(e).lower()
-                    if "quota" in error_msg or "rate" in error_msg or "limit" in error_msg:
-                        print(f"    ⚠️ Rate limit hit for panel {i+1}, attempt {attempt+1}: {e}")
-                        if attempt < max_retries - 1:
-                            print(f"    ⏳ Waiting {retry_delay} seconds before retry...")
-                            time.sleep(retry_delay)
-                            retry_delay *= 2  # Exponential backoff
-                        else:
-                            print(f"    ❌ Max retries reached for panel {i+1}")
-                    else:
-                        print(f"    ❌ Error generating image {i+1}: {e}")
-                        break
-            
-            if not success:
+                        images.append(None)
+                        print(f"    ❌ No image in response")
+                else:
+                    images.append(None)
+                    print(f"    ❌ No response")
+                    
+            except Exception as e:
+                print(f"    ❌ Error: {e}")
                 images.append(None)
-                print(f"    ❌ Failed to generate image for panel {i+1}")
             
-            # Add delay between requests to avoid rate limiting
-            if i < len(panels) - 1:  # Don't wait after the last image
-                print(f"    ⏳ Waiting 3 seconds before next request...")
-                time.sleep(3)
+            # Wait between requests
+            if i < len(panels) - 1:
+                time.sleep(2)
         
         return images
     
     def _save_image(self, image_data: str, filename: str) -> str:
         """Save base64 image data to file."""
         
-        # Create output directory
-        os.makedirs("storyboard_images", exist_ok=True)
-        
         try:
-            # Decode base64 data
+            # Create output directory
+            os.makedirs("storyboard_images", exist_ok=True)
+            
+            # Decode and save
             decoded_data = base64.b64decode(image_data)
-            print(f"    📊 Decoded image size: {len(decoded_data)} bytes")
+            file_path = f"storyboard_images/{filename}.png"
             
-            # Check if the data looks like a valid image
-            if len(decoded_data) < 100:
-                print(f"    ⚠️ Image data seems too small: {len(decoded_data)} bytes")
-                return None
-            
-            # Try to determine file extension from data
-            file_extension = ".png"  # Default to PNG
-            
-            # Check for common image format headers
-            if decoded_data.startswith(b'\xff\xd8\xff'):
-                file_extension = ".jpg"
-                print(f"    📊 Detected JPEG format")
-            elif decoded_data.startswith(b'\x89PNG'):
-                file_extension = ".png"
-                print(f"    📊 Detected PNG format")
-            elif decoded_data.startswith(b'RIFF') and b'WEBP' in decoded_data[:12]:
-                file_extension = ".webp"
-                print(f"    📊 Detected WEBP format")
-            else:
-                print(f"    ⚠️ Unknown format, using PNG")
-                # Check first few bytes for debugging
-                print(f"    🔍 First 20 bytes: {decoded_data[:20]}")
-            
-            # Save image
-            file_path = f"storyboard_images/{filename}{file_extension}"
             with open(file_path, 'wb') as f:
                 f.write(decoded_data)
             
-            print(f"    ✅ Saved: {file_path}")
-            
-            # Verify the file was saved correctly
-            if os.path.exists(file_path):
-                file_size = os.path.getsize(file_path)
-                print(f"    📊 File size: {file_size} bytes")
-                if file_size > 0:
-                    return file_path
-                else:
-                    print(f"    ❌ File is empty")
-                    return None
-            else:
-                print(f"    ❌ File was not created")
-                return None
+            return file_path
             
         except Exception as e:
-            print(f"    ❌ Error saving image: {e}")
+            print(f"    ❌ Save error: {e}")
             return None
     
     def _create_fallback_panels(self, user_prompt: str, num_panels: int) -> List[Dict]:
