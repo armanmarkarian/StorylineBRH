@@ -1,0 +1,42 @@
+{
+  "prompt": "Two Knights meet in front of a statute to trade swords. a medium zoomed in shoot where only the upperbodies of both knights are visible.",
+  "panels": [
+    {
+      "panel": 1,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Two knights, similar in style to the character models provided (20250921_033121_example_charactermodel.png and 20250921_033121_exampleCharactermodel2.jpeg), stand facing each other. Only their upper bodies are visible. They are positioned in front of a stone statue resembling the style of the backdrop image (20250921_033121_examplebackdrop.jpg), only a portion of the statue is visible behind them.  Knight 1 (from example_charactermodel.png) holds his sword out, hilt first, towards Knight 2. Knight 2 (from exampleCharactermodel2.jpeg) looks slightly apprehensive, hands resting at his sides.  The background is slightly blurred, focusing attention on the knights."
+    },
+    {
+      "panel": 2,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Knight 2 (from exampleCharactermodel2.jpeg) reaches for his own sword, unsheathing it slowly.  His expression is one of cautiousness. Knight 1 (from example_charactermodel.png) maintains his position, holding the sword out steadily.  The background (similar to 20250921_033121_examplebackdrop.jpg) remains slightly blurred, emphasizing the interaction between the knights."
+    },
+    {
+      "panel": 3,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "The two knights exchange swords. Their hands meet briefly in the center of the frame.  Knight 1 (from example_charactermodel.png) takes Knight 2's sword (similar design to Knight 1's but potentially with different hilt embellishments), and Knight 2 (from exampleCharactermodel2.jpeg) takes Knight 1's. Their expressions show a mix of relief and satisfaction. The statue in the background (similar to 20250921_033121_examplebackdrop.jpg) is only partially visible."
+    },
+    {
+      "panel": 4,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "The knights each examine their newly acquired swords.  Knight 1 (from example_charactermodel.png) nods slightly to Knight 2 (from exampleCharactermodel2.jpeg), who gives a small, respectful bow. The background (similar to 20250921_033121_examplebackdrop.jpg), includes more of the stone statue, suggesting the scene's location. The focus remains primarily on the knights and their upper bodies."
+    }
+  ],
+  "images": [
+    "storyboard_images/panel_1.png",
+    "storyboard_images/panel_2.png",
+    null,
+    "storyboard_images/panel_4.png"
+  ],
+  "reference_images": [
+    "uploads/20250921_033121_example_charactermodel.png",
+    "uploads/20250921_033121_examplebackdrop.jpg",
+    "uploads/20250921_033121_exampleCharactermodel2.jpeg"
+  ],
+  "session_id": "77ba0e52-0eb8-4a64-a577-87a14ff71a02",
+  "timestamp": "2025-09-21T03:32:15.283620"
+}

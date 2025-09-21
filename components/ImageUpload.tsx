@@ -6,13 +6,15 @@ import { Upload, X, Image as ImageIcon } from 'lucide-react'
 interface ImageUploadProps {
   onImagesChange: (images: File[]) => void
   maxImages?: number
+  disabled?: boolean
 }
 
-export function ImageUpload({ onImagesChange, maxImages = 5 }: ImageUploadProps) {
+export function ImageUpload({ onImagesChange, maxImages = 5, disabled = false }: ImageUploadProps) {
   const [images, setImages] = useState<File[]>([])
   const [dragActive, setDragActive] = useState(false)
 
   const handleDrag = useCallback((e: React.DragEvent) => {
+    if (disabled) return
     e.preventDefault()
     e.stopPropagation()
     if (e.type === 'dragenter' || e.type === 'dragover') {
@@ -20,9 +22,10 @@ export function ImageUpload({ onImagesChange, maxImages = 5 }: ImageUploadProps)
     } else if (e.type === 'dragleave') {
       setDragActive(false)
     }
-  }, [])
+  }, [disabled])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
+    if (disabled) return
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
@@ -35,9 +38,10 @@ export function ImageUpload({ onImagesChange, maxImages = 5 }: ImageUploadProps)
       setImages(updatedImages)
       onImagesChange(updatedImages)
     }
-  }, [images, maxImages, onImagesChange])
+  }, [images, maxImages, onImagesChange, disabled])
 
   const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    if (disabled) return
     if (e.target.files) {
       const newFiles = Array.from(e.target.files).filter(file => 
         file.type.startsWith('image/') && images.length + 1 <= maxImages
@@ -46,19 +50,22 @@ export function ImageUpload({ onImagesChange, maxImages = 5 }: ImageUploadProps)
       setImages(updatedImages)
       onImagesChange(updatedImages)
     }
-  }, [images, maxImages, onImagesChange])
+  }, [images, maxImages, onImagesChange, disabled])
 
   const removeImage = useCallback((index: number) => {
+    if (disabled) return
     const updatedImages = images.filter((_, i) => i !== index)
     setImages(updatedImages)
     onImagesChange(updatedImages)
-  }, [images, onImagesChange])
+  }, [images, onImagesChange, disabled])
 
   return (
     <div className="space-y-4">
       <div
         className={`relative border-2 border-dashed rounded-lg p-6 transition-colors ${
-          dragActive
+          disabled
+            ? 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 opacity-50'
+            : dragActive
             ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/20'
             : 'border-gray-300 dark:border-gray-600 hover:border-orange-400'
         }`}
@@ -72,17 +79,17 @@ export function ImageUpload({ onImagesChange, maxImages = 5 }: ImageUploadProps)
           multiple
           accept="image/*"
           onChange={handleFileInput}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          disabled={images.length >= maxImages}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+          disabled={disabled || images.length >= maxImages}
         />
         <div className="text-center">
-          <Upload className="mx-auto h-12 w-12 text-gray-400" />
+          <Upload className={`mx-auto h-12 w-12 ${disabled ? 'text-gray-300' : 'text-gray-400'}`} />
           <div className="mt-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              <span className="font-medium text-orange-600 dark:text-orange-400">
-                Click to upload
+            <p className={`text-sm ${disabled ? 'text-gray-400' : 'text-gray-600 dark:text-gray-400'}`}>
+              <span className={`font-medium ${disabled ? 'text-gray-400' : 'text-orange-600 dark:text-orange-400'}`}>
+                {disabled ? 'Upload disabled' : 'Click to upload'}
               </span>{' '}
-              or drag and drop
+              {!disabled && 'or drag and drop'}
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-500">
               PNG, JPG, GIF up to 10MB each
@@ -105,12 +112,14 @@ export function ImageUpload({ onImagesChange, maxImages = 5 }: ImageUploadProps)
                   className="w-full h-full object-cover"
                 />
               </div>
-              <button
-                onClick={() => removeImage(index)}
-                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              {!disabled && (
+                <button
+                  onClick={() => removeImage(index)}
+                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">
                 {image.name}
               </p>

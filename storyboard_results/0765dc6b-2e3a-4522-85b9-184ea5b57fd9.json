@@ -1,0 +1,101 @@
+{
+  "prompt": "The two characters are trading hats, then they get into a disagreement, and then they start firing at eachother around the arena.",
+  "panels": [
+    {
+      "camera_angle": "Eye-level",
+      "description": "Demoman (using 20250921_040607_demoman.png as a reference) and Heavy (using 20250921_040607_heavy.png as a reference) stand facing each other in a harvest-themed arena (similar to 20250921_040607_harvest1.jpg, 20250921_040607_harvest2.png, 20250921_040607_harvest3.jpeg).  Demoman holds out his hat.  The background features hay bales and autumnal colors.  Lighting is bright and slightly overcast. Heavy is wearing a blue shirt.",
+      "panel": 1,
+      "shot_type": "Medium Shot"
+    },
+    {
+      "camera_angle": "Eye-level",
+      "description": "Close-up on Demoman's and Heavy's hands as they exchange hats.  Heavy's large hands contrast with Demoman's smaller ones. The hats are clearly distinct;  Demoman's is a baseball cap, Heavy's more sturdy.  Background is blurred but shows the arena details.",
+      "panel": 2,
+      "shot_type": "Close-up"
+    },
+    {
+      "panel": 3,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Demoman and Heavy, now wearing each other's hats, look at each other with slight smiles.  Arena background is visible, maintaining consistency with panel 1."
+    },
+    {
+      "panel": 4,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Demoman's smile fades. He frowns, looking suspiciously at Heavy's hat.  Heavy looks confused."
+    },
+    {
+      "camera_angle": "Eye-level",
+      "description": "Close-up on Demoman's face showing a puzzled expression.  A slight detail, perhaps a small stain on the hat, is highlighted. The background is blurred.",
+      "panel": 5,
+      "shot_type": "Close-up"
+    },
+    {
+      "panel": 6,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Low angle",
+      "description": "Demoman yells at Heavy, pointing aggressively.  Heavy looks surprised and slightly intimidated.  The low angle emphasizes Demoman's anger."
+    },
+    {
+      "panel": 7,
+      "shot_type": "Wide Shot",
+      "camera_angle": "High angle",
+      "description": "Wide shot of the arena showing Demoman pulling out his weapon (a grenade launcher, consistent with his character design).  Heavy is seen reaching for his weapon (a minigun, consistent with his character design).  The background details are clearly visible."
+    },
+    {
+      "panel": 8,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Demoman fires his grenade launcher, a small explosion visible in the foreground. Heavy is slightly obscured by the smoke/blast.  The arena shows signs of early damage."
+    },
+    {
+      "panel": 9,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Heavy returns fire with his minigun, creating a tracery of bullets across the frame.  Demoman is seen dodging, a look of determination on his face."
+    },
+    {
+      "panel": 10,
+      "shot_type": "Wide Shot",
+      "camera_angle": "High angle",
+      "description": "A wide shot depicting both characters firing their weapons amidst the chaos.  The arena is now showing more significant signs of damage \u2013 destroyed hay bales, etc."
+    },
+    {
+      "panel": 11,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Demoman takes cover behind a hay bale, reloading his weapon.  Heavy continues firing, the minigun's muzzle flash prominent.  More destruction is visible in the background."
+    },
+    {
+      "panel": 12,
+      "shot_type": "Wide Shot",
+      "camera_angle": "High angle",
+      "description": "A wide shot showing the continuing firefight.  Dust and smoke fill the air, obscuring parts of the arena. Both characters are actively engaged in the chaotic exchange of fire. The overall visual effect suggests a large-scale battle within the confines of the harvest-themed arena."
+    }
+  ],
+  "images": [
+    "storyboard_images/panel_1.png",
+    "storyboard_images/panel_2.png",
+    "storyboard_images/panel_3.png",
+    "storyboard_images/panel_4.png",
+    "storyboard_images/panel_5.png",
+    "storyboard_images/panel_6.png",
+    "storyboard_images/panel_7.png",
+    "storyboard_images/panel_8.png",
+    "storyboard_images/panel_9.png",
+    "storyboard_images/panel_10.png",
+    "storyboard_images/panel_11.png",
+    "storyboard_images/panel_12.png"
+  ],
+  "reference_images": [
+    "uploads/20250921_040607_demoman.png",
+    "uploads/20250921_040607_harvest1.jpg",
+    "uploads/20250921_040607_harvest2.png",
+    "uploads/20250921_040607_harvest3.jpeg",
+    "uploads/20250921_040607_heavy.png"
+  ],
+  "session_id": "0765dc6b-2e3a-4522-85b9-184ea5b57fd9",
+  "timestamp": "2025-09-21T04:09:39.889428",
+  "last_updated": "2025-09-21T04:53:14.928404"
+}

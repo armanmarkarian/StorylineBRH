@@ -12,6 +12,7 @@ import os
 import json
 import base64
 import time
+import random
 from typing import List, Dict, Optional
 import google.generativeai as genai
 import PIL.Image
@@ -59,10 +60,16 @@ class StoryboardGenerator:
         
         system_prompt = f"""You are a professional storyboard artist. Create a {num_panels}-panel storyboard for this prompt: "{user_prompt}"{reference_context}
 
+IMPORTANT: Maintain visual consistency across all panels:
+- Keep character designs, clothing, and appearance consistent unless the story specifically requires changes
+- Maintain consistent environment/background style and lighting
+- Use the same art style and visual approach throughout
+- Ensure continuity in character positioning and scene composition
+
 For each panel, provide:
 - shot_type: (Wide Shot, Medium Shot, Close-up, etc.)
 - camera_angle: (High angle, Low angle, Eye-level, etc.)
-- description: (Detailed visual description for image generation, referencing the provided images for consistency)
+- description: (Detailed visual description for image generation, emphasizing consistency with previous panels and reference images)
 
 Return as JSON array with {num_panels} panels."""
 
@@ -85,38 +92,218 @@ Return as JSON array with {num_panels} panels."""
             return self._create_fallback_panels(user_prompt, num_panels)
     
     def _generate_images(self, panels: List[Dict], reference_images: List[str] = None) -> List[str]:
-        """Generate images for each panel using Gemini 2.5 Flash Image Preview."""
+        """Generate images for each panel using Gemini 2.5 Flash Image Preview with enhanced retry logic."""
         
-        print(f"  🎨 Generating {len(panels)} images...")
+        print(f"  🎨 Generating {len(panels)} images with enhanced retry logic...")
         images = []
         
         for i, panel in enumerate(panels):
             print(f"  🎨 Generating image {i+1}/{len(panels)}...")
             
+            # Enhanced retry logic with exponential backoff and jitter
+            max_retries = 5  # Increased from 3
+            base_delay = 3   # Reduced base delay
+            success = False
+            
+            for attempt in range(max_retries):
+                try:
+                    # Add jitter to prevent thundering herd
+                    if attempt > 0:
+                        jitter = random.uniform(0.5, 1.5)
+                        delay = (base_delay * (2 ** attempt)) + jitter
+                        print(f"    ⏳ Waiting {delay:.1f} seconds before retry {attempt+1}...")
+                        time.sleep(delay)
+                    
+                    # Create enhanced prompt with consistency instructions
+                    base_prompt = f"{panel['description']}, {panel['shot_type']}, {panel['camera_angle']}"
+                    consistency_prompt = "Maintain consistent character design, environment style, and visual continuity with previous panels. High quality, detailed, cinematic style."
+                    
+                    if i > 0:  # Add consistency note for panels after the first
+                        consistency_prompt += f" This is panel {i+1} of {len(panels)} - ensure visual consistency with previous panels."
+                    
+                    prompt = f"{base_prompt}, {consistency_prompt}"
+                    
+                    # Prepare content - start with text prompt
+                    content_parts = [prompt]
+                    
+                    # Add reference images using PIL (if any) - limit to 2 to avoid overload
+                    if reference_images:
+                        # Use only first 2 reference images to reduce complexity
+                        limited_refs = reference_images[:2]
+                        for ref_img in limited_refs:
+                            if os.path.exists(ref_img):
+                                try:
+                                    # Open image with PIL for better compatibility
+                                    pil_image = PIL.Image.open(ref_img)
+                                    # Resize large images to reduce processing load
+                                    if pil_image.size[0] > 1024 or pil_image.size[1] > 1024:
+                                        pil_image.thumbnail((1024, 1024), PIL.Image.Resampling.LANCZOS)
+                                    content_parts.append(pil_image)
+                                    if attempt == 0:  # Only print on first attempt
+                                        print(f"    📎 Added reference: {os.path.basename(ref_img)}")
+                                except Exception as e:
+                                    if attempt == 0:  # Only print on first attempt
+                                        print(f"    ⚠️ Could not load reference image {ref_img}: {e}")
+                    
+                    # Generate image with correct response modalities
+                    response = self.image_model.generate_content(
+                        content_parts,
+                        generation_config={
+                            "response_modalities": ["TEXT", "IMAGE"],
+                            "temperature": 0.7,  # Add some randomness to avoid identical failures
+                            "max_output_tokens": 1024
+                        }
+                    )
+                    
+                    # Extract and save image
+                    if response.candidates and response.candidates[0].content.parts:
+                        for part in response.candidates[0].content.parts:
+                            if hasattr(part, 'inline_data') and part.inline_data:
+                                # Debug: print the data type
+                                if attempt == 0:  # Only print on first attempt
+                                    print(f"    🔍 Image data type: {type(part.inline_data.data)}")
+                                    print(f"    🔍 Image data length: {len(part.inline_data.data)}")
+                                
+                                image_path = self._save_image(part.inline_data.data, f"panel_{i+1}")
+                                if image_path:
+                                    images.append(image_path)
+                                    print(f"    ✅ Saved: {image_path}")
+                                    success = True
+                                    break
+                        
+                        if not success:
+                            print(f"    ⚠️ No image in response parts (attempt {attempt+1})")
+                    else:
+                        print(f"    ⚠️ No response candidates (attempt {attempt+1})")
+                    
+                    if success:
+                        break
+                        
+                except Exception as e:
+                    error_msg = str(e).lower()
+                    if any(keyword in error_msg for keyword in ["500", "internal", "quota", "rate", "limit", "timeout", "service"]):
+                        print(f"    ⚠️ API error (attempt {attempt+1}): {e}")
+                        if attempt < max_retries - 1:
+                            continue  # Will sleep before next attempt
+                        else:
+                            print(f"    ❌ Max retries reached for panel {i+1}")
+                    else:
+                        print(f"    ❌ Non-retryable error: {e}")
+                        break
+            
+            if not success:
+                images.append(None)
+                print(f"    ❌ Failed to generate image for panel {i+1} after {max_retries} attempts")
+            
+            # Adaptive delay between requests based on success/failure
+            if i < len(panels) - 1:
+                if success:
+                    # Shorter delay for successful requests
+                    wait_time = random.uniform(2, 4)
+                else:
+                    # Longer delay after failures to let API recover
+                    wait_time = random.uniform(8, 12)
+                print(f"    ⏳ Waiting {wait_time:.1f} seconds before next request...")
+                time.sleep(wait_time)
+        
+        return images
+    
+    def _generate_single_image(self, panel: Dict, reference_images: List[str] = None, panel_number: int = 1, original_panel: Dict = None) -> str:
+        """Generate a single image for a specific panel with enhanced consistency preservation."""
+        
+        print(f"  🎨 Regenerating image for panel {panel_number} with enhanced consistency preservation...")
+        
+        # Enhanced retry logic with exponential backoff and jitter
+        max_retries = 5
+        base_delay = 3
+        success = False
+        
+        for attempt in range(max_retries):
             try:
-                # Create prompt
-                prompt = f"{panel['description']}, {panel['shot_type']}, {panel['camera_angle']}, high quality, detailed, cinematic"
+                # Add jitter to prevent thundering herd
+                if attempt > 0:
+                    jitter = random.uniform(0.5, 1.5)
+                    delay = (base_delay * (2 ** attempt)) + jitter
+                    print(f"    ⏳ Waiting {delay:.1f} seconds before retry {attempt+1}...")
+                    time.sleep(delay)
+                
+                # Create enhanced prompt with old vs new comparison
+                if original_panel:
+                    # Build old and new prompts for direct comparison
+                    old_prompt = f"{original_panel['description']}, {original_panel['shot_type']}, {original_panel['camera_angle']}"
+                    new_prompt = f"{panel['description']}, {panel['shot_type']}, {panel['camera_angle']}"
+                    
+                    # Create detailed comparison prompt
+                    comparison_prompt = f"""
+ORIGINAL PROMPT: "{old_prompt}"
+NEW PROMPT: "{new_prompt}"
+
+CRITICAL INSTRUCTION: Generate an image that is EXACTLY IDENTICAL to the original image, except for the specific changes mentioned in the NEW PROMPT. 
+
+ANALYSIS OF CHANGES:
+"""
+                    
+                    # Analyze what changed
+                    changes = []
+                    if original_panel.get('shot_type') != panel.get('shot_type'):
+                        changes.append(f"• Shot type changed from '{original_panel['shot_type']}' to '{panel['shot_type']}'")
+                    if original_panel.get('camera_angle') != panel.get('camera_angle'):
+                        changes.append(f"• Camera angle changed from '{original_panel['camera_angle']}' to '{panel['camera_angle']}'")
+                    if original_panel.get('description') != panel.get('description'):
+                        changes.append(f"• Description updated with new details")
+                    
+                    if changes:
+                        comparison_prompt += "\n".join(changes)
+                        comparison_prompt += f"""
+
+PRESERVATION REQUIREMENTS:
+- Keep ALL characters exactly the same (appearance, clothing, positioning, expressions)
+- Keep ALL environment/background elements exactly the same (location, objects, lighting, colors)
+- Keep ALL composition elements exactly the same (framing, perspective, visual style)
+- Keep ALL artistic style exactly the same (rendering, color palette, mood)
+
+ONLY CHANGE: The specific elements mentioned in the changes above. Everything else must remain pixel-perfect identical to the original image.
+
+Generate the image using the NEW PROMPT but with maximum preservation of the original visual elements."""
+                    else:
+                        comparison_prompt += "• No changes detected - generate identical image to original"
+                    
+                    prompt = comparison_prompt
+                else:
+                    # Fallback for when no original panel is provided
+                    base_prompt = f"{panel['description']}, {panel['shot_type']}, {panel['camera_angle']}"
+                    consistency_prompt = "Maintain consistent character design, environment style, and visual continuity. High quality, detailed, cinematic style."
+                    prompt = f"{base_prompt}, {consistency_prompt}"
                 
                 # Prepare content - start with text prompt
                 content_parts = [prompt]
                 
-                # Add reference images using PIL (if any)
+                # Add reference images using PIL (if any) - limit to 2 to avoid overload
                 if reference_images:
-                    for ref_img in reference_images:
+                    # Use only first 2 reference images to reduce complexity
+                    limited_refs = reference_images[:2]
+                    for ref_img in limited_refs:
                         if os.path.exists(ref_img):
                             try:
                                 # Open image with PIL for better compatibility
                                 pil_image = PIL.Image.open(ref_img)
+                                # Resize large images to reduce processing load
+                                if pil_image.size[0] > 1024 or pil_image.size[1] > 1024:
+                                    pil_image.thumbnail((1024, 1024), PIL.Image.Resampling.LANCZOS)
                                 content_parts.append(pil_image)
-                                print(f"    📎 Added reference: {os.path.basename(ref_img)}")
+                                if attempt == 0:  # Only print on first attempt
+                                    print(f"    📎 Added reference: {os.path.basename(ref_img)}")
                             except Exception as e:
-                                print(f"    ⚠️ Could not load reference image {ref_img}: {e}")
+                                if attempt == 0:  # Only print on first attempt
+                                    print(f"    ⚠️ Could not load reference image {ref_img}: {e}")
                 
                 # Generate image with correct response modalities
                 response = self.image_model.generate_content(
                     content_parts,
                     generation_config={
-                        "response_modalities": ["TEXT", "IMAGE"]  # Fixed: both TEXT and IMAGE
+                        "response_modalities": ["TEXT", "IMAGE"],
+                        "temperature": 0.1,  # Very low temperature for maximum consistency
+                        "max_output_tokens": 1024
                     }
                 )
                 
@@ -125,30 +312,41 @@ Return as JSON array with {num_panels} panels."""
                     for part in response.candidates[0].content.parts:
                         if hasattr(part, 'inline_data') and part.inline_data:
                             # Debug: print the data type
-                            print(f"    🔍 Image data type: {type(part.inline_data.data)}")
-                            print(f"    🔍 Image data length: {len(part.inline_data.data)}")
+                            if attempt == 0:  # Only print on first attempt
+                                print(f"    🔍 Image data type: {type(part.inline_data.data)}")
+                                print(f"    🔍 Image data length: {len(part.inline_data.data)}")
                             
-                            image_path = self._save_image(part.inline_data.data, f"panel_{i+1}")
+                            image_path = self._save_image(part.inline_data.data, f"panel_{panel_number}")
                             if image_path:
-                                images.append(image_path)
                                 print(f"    ✅ Saved: {image_path}")
-                                break
-                    else:
-                        images.append(None)
-                        print(f"    ❌ No image in response parts")
+                                success = True
+                                return image_path
+                    
+                    if not success:
+                        print(f"    ⚠️ No image in response parts (attempt {attempt+1})")
                 else:
-                    images.append(None)
-                    print(f"    ❌ No response candidates")
+                    print(f"    ⚠️ No response candidates (attempt {attempt+1})")
+                
+                if success:
+                    break
                     
             except Exception as e:
-                print(f"    ❌ Error: {e}")
-                images.append(None)
-            
-            # Wait between requests to avoid rate limits
-            if i < len(panels) - 1:
-                time.sleep(3)
+                error_msg = str(e).lower()
+                if any(keyword in error_msg for keyword in ["500", "internal", "quota", "rate", "limit", "timeout", "service"]):
+                    print(f"    ⚠️ API error (attempt {attempt+1}): {e}")
+                    if attempt < max_retries - 1:
+                        continue  # Will sleep before next attempt
+                    else:
+                        print(f"    ❌ Max retries reached for panel {panel_number}")
+                else:
+                    print(f"    ❌ Non-retryable error: {e}")
+                    break
         
-        return images
+        if not success:
+            print(f"    ❌ Failed to generate image for panel {panel_number} after {max_retries} attempts")
+            return None
+        
+        return None
     
     def _save_image(self, image_data, filename: str) -> str:
         """Save image data to file."""

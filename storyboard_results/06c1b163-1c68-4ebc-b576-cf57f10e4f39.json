@@ -1,0 +1,70 @@
+{
+  "prompt": "A duel between two knights where then one assumes defeat, but then manages to actually defeat the second knight in a triumphant victory.",
+  "panels": [
+    {
+      "panel": 1,
+      "shot_type": "Wide Shot",
+      "camera_angle": "Eye-level",
+      "description": "A wide shot of the duel location, similar to 20250921_033405_examplebackdrop.jpg. Knight 1 (character model resembling 20250921_033405_example_charactermodel.png) and Knight 2 (character model resembling 20250921_033405_exampleCharactermodel2.jpeg) stand facing each other, swords drawn.  The sun is setting, casting long shadows.  Focus on establishing the environment and the tension between the knights."
+    },
+    {
+      "panel": 2,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Medium shot, focusing on Knight 2 making a powerful attack.  His sword is in motion, aiming at Knight 1.  Knight 1 is slightly defensive.  Keep the style of the character models and armor consistent with the provided references.  Dust is kicked up from their movements."
+    },
+    {
+      "panel": 3,
+      "shot_type": "Close-up",
+      "camera_angle": "Low angle",
+      "description": "Close-up on Knight 1's face, showing a look of defeat and exhaustion.  He's slightly wounded, but the focus is on his expression of despair and near surrender.  Lighting accentuates the grimness of the situation."
+    },
+    {
+      "panel": 4,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Knight 1 falls to one knee, dropping his sword. Knight 2 stands over him, sword raised victoriously.  The background is blurred, emphasizing the moment between the two knights. Maintain the consistent character model designs and environment details."
+    },
+    {
+      "panel": 5,
+      "shot_type": "Medium Shot",
+      "camera_angle": "High angle",
+      "description": "High angle shot showing Knight 2 lowering his sword, seemingly ready to end the duel.  Knight 1 lies defeated, but his eyes show a flicker of cunning."
+    },
+    {
+      "panel": 6,
+      "shot_type": "Close-up",
+      "camera_angle": "Low angle",
+      "description": "Close-up on Knight 1's hand quickly snatching a hidden dagger from his boot.  His face shows determination and a renewed fighting spirit."
+    },
+    {
+      "panel": 7,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Knight 1, using the dagger, swiftly attacks Knight 2. Knight 2 is caught completely off guard, reacting in surprise.  The action is dynamic, conveying the sudden turn of events."
+    },
+    {
+      "panel": 8,
+      "shot_type": "Wide Shot",
+      "camera_angle": "Eye-level",
+      "description": "Wide shot showing Knight 1 standing over the fallen Knight 2, his dagger still held.  Knight 2 lies defeated, his sword discarded. The setting sun casts a triumphant light on Knight 1, highlighting his unexpected victory. The environment is similar to 20250921_033405_examplebackdrop.jpg, emphasizing the conclusion of the duel."
+    }
+  ],
+  "images": [
+    null,
+    null,
+    "storyboard_images/panel_3.png",
+    "storyboard_images/panel_4.png",
+    "storyboard_images/panel_5.png",
+    "storyboard_images/panel_6.png",
+    null,
+    null
+  ],
+  "reference_images": [
+    "uploads/20250921_033405_example_charactermodel.png",
+    "uploads/20250921_033405_examplebackdrop.jpg",
+    "uploads/20250921_033405_exampleCharactermodel2.jpeg"
+  ],
+  "session_id": "06c1b163-1c68-4ebc-b576-cf57f10e4f39",
+  "timestamp": "2025-09-21T03:35:30.705856"
+}

@@ -1,40 +1,63 @@
 'use client'
 
 import React, { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Wand2, Upload, Film, Palette } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ImageUpload } from '@/components/ImageUpload'
 import { SceneSelector } from '@/components/SceneSelector'
 
 export default function Home() {
+  const router = useRouter()
   const [prompt, setPrompt] = useState('')
   const [referenceImages, setReferenceImages] = useState<File[]>([])
   const [selectedScenes, setSelectedScenes] = useState(4)
   const [isGenerating, setIsGenerating] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
-      alert('Please enter a storyboard prompt')
+      setError('Please enter a storyboard prompt')
       return
     }
 
     setIsGenerating(true)
+    setError(null)
     
     try {
-      // TODO: Implement API call to backend
-      console.log('Generating storyboard with:', {
-        prompt,
-        referenceImages: referenceImages.length,
-        scenes: selectedScenes
+      // Create FormData for file upload
+      const formData = new FormData()
+      formData.append('prompt', prompt)
+      formData.append('num_panels', selectedScenes.toString())
+      
+      // Add reference images
+      referenceImages.forEach((file) => {
+        formData.append('reference_images', file)
       })
+
+      // Call backend API
+      const response = await fetch('http://localhost:8000/api/generate', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Failed to generate storyboard')
+      }
+
+      const result = await response.json()
       
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000))
+      if (result.success) {
+        // Redirect to results page
+        router.push(`/results/${result.session_id}`)
+      } else {
+        throw new Error(result.error || 'Failed to generate storyboard')
+      }
       
-      alert('Storyboard generation started! (This is a demo)')
     } catch (error) {
       console.error('Error generating storyboard:', error)
-      alert('Error generating storyboard. Please try again.')
+      setError(error instanceof Error ? error.message : 'Error generating storyboard. Please try again.')
     } finally {
       setIsGenerating(false)
     }
@@ -73,6 +96,13 @@ export default function Home() {
             </p>
           </div>
 
+          {/* Error Message */}
+          {error && (
+            <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+              <p className="text-red-800 dark:text-red-200 text-sm">{error}</p>
+            </div>
+          )}
+
           {/* Storyboard Prompt */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
@@ -85,6 +115,7 @@ export default function Home() {
               placeholder="Describe your storyboard... (e.g., 'A young detective discovers a mysterious letter in an old library, leading to a thrilling chase through the city streets')"
               className="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 resize-none"
               rows={4}
+              disabled={isGenerating}
             />
           </div>
 
@@ -100,6 +131,7 @@ export default function Home() {
             <ImageUpload 
               onImagesChange={setReferenceImages}
               maxImages={5}
+              disabled={isGenerating}
             />
           </div>
 
@@ -107,6 +139,7 @@ export default function Home() {
           <SceneSelector 
             selectedScenes={selectedScenes}
             onScenesChange={setSelectedScenes}
+            disabled={isGenerating}
           />
 
           {/* Generate Button */}
@@ -119,7 +152,7 @@ export default function Home() {
               {isGenerating ? (
                 <>
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  Generating...
+                  Generating Storyboard...
                 </>
               ) : (
                 <>
@@ -128,6 +161,16 @@ export default function Home() {
                 </>
               )}
             </button>
+          </div>
+
+          {/* Backend Status */}
+          <div className="text-center">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Make sure the backend server is running on{' '}
+              <code className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs">
+                http://localhost:8000
+              </code>
+            </p>
           </div>
         </div>
       </main>

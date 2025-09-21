@@ -1,29 +1,29 @@
 {
-  "prompt": "Steve is having a fun day at the village. He is playing hide and seek with the villagers.",
+  "prompt": "Michael (in Minecraft style) and Steve are having fun at the village.",
   "panels": [
     {
       "panel_number": 1,
       "shot_type": "Wide Shot",
       "camera_angle": "High angle",
-      "description": "A wide shot of the village (village.jpg) from a slightly elevated position.  Steve (steve.png), looking mischievous, is partially hidden behind a large barrel near the village well. Several villagers, depicted in a style consistent with the village.jpg image, are searching around the town square, their expressions a mix of curiosity and playful determination. The overall tone is bright and sunny."
+      "description": "Overhead shot of a Minecraft-style village (similar to village.jpg), showing Michael (using the style and features from michael.jpeg) and Steve (using the style and features from steve.png) standing near a villager trading post.  The sun is shining. Michael is holding a stack of wheat, and Steve is holding a diamond pickaxe.  Focus should be on the overall scene showcasing the village\u2019s lively atmosphere.  Include at least two houses with visible doors and windows and some crops growing in a field."
     },
     {
       "panel_number": 2,
       "shot_type": "Medium Shot",
       "camera_angle": "Eye-level",
-      "description": "Medium shot focusing on Steve (steve.png) peeking from behind the barrel.  His face is partially obscured, adding to the playful suspense.  A villager (consistent with village.jpg style) is walking past the barrel, oblivious to Steve's presence. The background shows a blurry but identifiable section of the village (village.jpg), focusing the viewer's attention on Steve and the villager."
+      "description": "Michael (michael.jpeg style) and Steve (steve.png style) are side-by-side near a crafting table.  Michael is laughing and pointing at something on the table. Steve is looking amused, holding a newly crafted wooden sword. The background shows a blurry but recognizable section of the village (village.jpg style). The lighting is bright and cheerful."
     },
     {
       "panel_number": 3,
       "shot_type": "Close-up",
-      "camera_angle": "Low angle",
-      "description": "Close-up on Steve's (steve.png) face, slightly muffled laughter is visible.  A mischievous glint is in his eyes as he watches a group of villagers (village.jpg style) search frantically near a haystack. The camera angle is from a slightly lower position, emphasizing Steve's playful dominance in the game."
+      "camera_angle": "Eye-level",
+      "description": "Close-up on Michael (michael.jpeg style) and Steve (steve.png style). Michael is playfully pushing Steve\u2019s shoulder. Steve has a slight smirk on his face.  Their pixelated features are clearly visible, maintaining the Minecraft aesthetic. The background is slightly blurred, showing a part of a village building (village.jpg style)."
     },
     {
       "panel_number": 4,
-      "shot_type": "Wide Shot",
-      "camera_angle": "Eye-level",
-      "description": "Wide shot of the village square (village.jpg). Steve (steve.png) is now revealed, standing with his arms raised in playful surrender, surrounded by the villagers who have found him.  Everyone is laughing, indicating a happy and successful game of hide-and-seek. The overall tone is jubilant and lighthearted, reflecting the fun atmosphere of the village."
+      "shot_type": "Medium Shot",
+      "camera_angle": "Low angle",
+      "description": "Low angle shot of Michael (michael.jpeg style) and Steve (steve.png style) standing on a small hill overlooking the village (village.jpg style).  They are both looking out at the sunset, silhouetted against the orange and purple sky.  Michael is holding a firework rocket, and Steve has his arm around Michael\u2019s shoulder. The focus is on the peaceful atmosphere and the friendship between the characters."
     }
   ],
   "images": [
@@ -33,6 +33,7 @@
     "storyboard_images/panel_4.png"
   ],
   "reference_images": [
+    "michael.jpeg",
     "steve.png",
     "village.jpg"
   ]

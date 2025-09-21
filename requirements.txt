@@ -1,2 +1,7 @@
 google-generativeai
 python-dotenv
+flask
+flask-cors
+werkzeug
+pillow
+reportlab

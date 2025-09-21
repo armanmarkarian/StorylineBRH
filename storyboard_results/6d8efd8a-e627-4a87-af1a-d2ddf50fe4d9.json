@@ -1,0 +1,41 @@
+{
+  "prompt": "Steve having a fun day with the villagers.",
+  "panels": [
+    {
+      "panel": 1,
+      "shot_type": "Wide Shot",
+      "camera_angle": "Eye-level",
+      "description": "A wide shot of Steve (referencing 20250921_032415_steve.png for character design, maintaining the same proportions and style) standing in the village center (referencing 20250921_032415_village.jpg for environment style and color palette).  He's laughing, arms outstretched, surrounded by several villagers. The villagers are similar in style to those seen in the reference image, but with varying outfits and expressions of happiness.  Buildings from the reference image are visible in the background, creating a vibrant, bustling atmosphere. The sun is shining brightly."
+    },
+    {
+      "panel": 2,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Medium shot focusing on Steve and a villager playing a game.  Steve (referencing 20250921_032415_steve.png) is playfully competing in what looks like a bean bag toss, with a slightly exaggerated, cartoony animation style to suggest movement. The villager's clothing style matches that of the villagers in the reference image (20250921_032415_village.jpg).  The background is slightly blurred but still shows the village activity, maintaining the lively atmosphere."
+    },
+    {
+      "panel": 3,
+      "shot_type": "Close-up",
+      "camera_angle": "High angle",
+      "description": "Close-up shot focusing on Steve's (referencing 20250921_032415_steve.png) smiling face as he receives a piece of pie from a villager. The villager's hands are visible offering the pie.  The pie looks delicious and homemade, consistent with the style and color palette of the reference image. Steve has a slightly amused expression, showing clear enjoyment."
+    },
+    {
+      "panel": 4,
+      "shot_type": "Wide Shot",
+      "camera_angle": "Low angle",
+      "description": "A wide shot from a low angle, looking up at Steve (referencing 20250921_032415_steve.png) as he waves goodbye to the villagers.  He is standing on a slightly elevated position, emphasizing his happy and content farewell.  The villagers are waving back, and the setting sun casts a warm golden light on the village (referencing 20250921_032415_village.jpg for lighting and atmosphere). The overall feeling is one of warmth and community."
+    }
+  ],
+  "images": [
+    "storyboard_images/panel_1.png",
+    null,
+    "storyboard_images/panel_3.png",
+    null
+  ],
+  "reference_images": [
+    "uploads/20250921_032415_steve.png",
+    "uploads/20250921_032415_village.jpg"
+  ],
+  "session_id": "6d8efd8a-e627-4a87-af1a-d2ddf50fe4d9",
+  "timestamp": "2025-09-21T03:24:52.298974"
+}
