@@ -67,17 +67,17 @@ export default function Home() {
     {
       title: "Upload character and scene assets",
       description: "Start your workflow by uploading your character designs, sprites, textures, or environmental samples. Instantly see your assets readied for storyboard generation.",
-      image: "📁"
+      image: "images/example_charactermodel.png"
     },
     {
       title: "Prompt and generate storyboards",
       description: "Enter a text prompt to describe the scene. Our AI creates 4, 8, or 12 cinematic storyboard images in a node-based open layout, each with a two-sentence caption: first provides camera/technical details, second describes the shot.",
-      image: "🎬"
+      image: "images/panel_6.png"
     },
     {
       title: "Edit, reorder, and export",
       description: "Easily re-prompt to revise individual images, rearrange storyboards for alternative flows, and export your work as JPEG or PNG. Tailored for rapid iteration.",
-      image: "✏️"
+      image: "images/panel_2.png"
     }
   ]
 
@@ -125,7 +125,7 @@ export default function Home() {
       popular: false,
       buttonText: "Upgrade Harder"
     }
-  ]
+  ];
 
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors font-inter">
@@ -180,13 +180,13 @@ export default function Home() {
             <div className="text-center space-y-8">
               {/* Geometric Logo Placeholder */}
               <div className="flex justify-center space-x-4">
-                <div className="w-16 h-16 bg-white dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                <div className="w-32 h-32 bg-white dark:bg-gray-700 rounded-lg flex items-center justify-center">
                   <div className="w-8 h-8 bg-gray-300 dark:bg-gray-500 rounded"></div>
                 </div>
-                <div className="w-16 h-16 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center">
+                <div className="w-32 h-32 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center">
                   <div className="w-8 h-8 bg-gray-300 dark:bg-gray-500 rounded-full"></div>
                 </div>
-                <div className="w-16 h-16 bg-white dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                <div className="w-32 h-32 bg-white dark:bg-gray-700 rounded-lg flex items-center justify-center">
                   <div className="w-8 h-8 bg-gray-300 dark:bg-gray-500 transform rotate-45"></div>
                 </div>
               </div>
@@ -271,7 +271,7 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-8 min-h-[200px] flex items-center justify-center">
-                  <div className="text-6xl">{feature.image}</div>
+                  <div className="text-6xl">{feature.image.startsWith("images/") ? <img src={feature.image} alt={feature.title} className="w-32 h-32 object-cover rounded-lg" /> : feature.image}</div>
                 </div>
               </div>
             ))}
