@@ -138,7 +138,7 @@ export default function Home() {
                 <Palette className="h-6 w-6 text-white" />
               </div>
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                StoryLine
+                Storyline
               </h1>
             </div>
             <div className="flex items-center gap-3">
@@ -163,7 +163,7 @@ export default function Home() {
         <section className="py-16 space-y-8">
           <div className="space-y-6">
             <h1 className="text-6xl md:text-7xl font-bold text-gray-900 dark:text-white">
-              StoryLine<sup className="text-4xl md:text-5xl">®</sup>
+              Storyline<sup className="text-4xl md:text-5xl">®</sup>
             </h1>
             <h2 className="text-2xl md:text-3xl font-semibold text-gray-800 dark:text-gray-200">
               Create. Direct. Iterate.

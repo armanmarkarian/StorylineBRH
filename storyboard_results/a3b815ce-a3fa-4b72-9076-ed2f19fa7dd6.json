@@ -1,0 +1,39 @@
+{
+  "prompt": "pokemon ruby playboi carti concert, whole lotta red era when he has red dreads, kanto region, blastoise on stage carrying guitar",
+  "panels": [
+    {
+      "camera_angle": "above",
+      "description": "aerial 8 bit shot of the pokemon game like on OG nintendo ds",
+      "panel_number": 1,
+      "shot_type": "aerial 8 bit shot"
+    },
+    {
+      "panel_number": 2,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Low angle",
+      "description": "Close-up on Playboi Carti rapping energetically.  His red dreads are illuminated by spotlights, and he's gesturing wildly.  Blastoise, partially visible behind him, subtly raises its head, seeming to follow Carti's rhythm. The background is blurry but shows the packed stadium and swirling stage lights in similar style and color palette as panel 1, maintaining the same slightly gritty, vibrant aesthetic."
+    },
+    {
+      "panel_number": 3,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Blastoise is now slightly more prominent, partially in the foreground. It's positioned so that its head is close to Carti, almost as if interacting, while it holds a large, futuristic-looking electric guitar with a distinctly Pokemon-esque design. Carti points towards Blastoise, which seems to nod. The same style of lighting, background blurring, and gritty vibrancy as previous panels."
+    },
+    {
+      "panel_number": 4,
+      "shot_type": "Wide Shot",
+      "camera_angle": "High angle",
+      "description": "A wide shot showing the entire concert scene from a high vantage point. Playboi Carti is rapping intensely, with Blastoise strumming the guitar and a wave of light projecting from the stage.  The entire stadium is a blur of movement and color, with excited Pokemon and trainers cheering. The Kanto-inspired background is visible in more detail now, showing the vastness of the concert venue. The same gritty, vibrant style, lighting, and color palette is consistent throughout."
+    }
+  ],
+  "images": [
+    "storyboard_images/panel_1.png",
+    "storyboard_images/panel_2.png",
+    "storyboard_images/panel_3.png",
+    "storyboard_images/panel_4.png"
+  ],
+  "reference_images": [],
+  "session_id": "a3b815ce-a3fa-4b72-9076-ed2f19fa7dd6",
+  "timestamp": "2025-09-21T05:59:22.176125",
+  "last_updated": "2025-09-21T06:00:32.281630"
+}

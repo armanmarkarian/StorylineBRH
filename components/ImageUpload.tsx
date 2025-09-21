@@ -95,7 +95,6 @@ export function ImageUpload({ onImagesChange, maxImages = 5, disabled = false }:
               PNG, JPG, GIF up to 10MB each
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-500">
-              {images.length}/{maxImages} images
             </p>
           </div>
         </div>

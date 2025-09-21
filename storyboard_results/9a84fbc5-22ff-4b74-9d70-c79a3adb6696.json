@@ -1,0 +1,41 @@
+{
+  "prompt": "Steve is having a fun day at the village.",
+  "panels": [
+    {
+      "panel_number": 1,
+      "shot_type": "Wide Shot",
+      "camera_angle": "Eye-level",
+      "description": "Steve, resembling the reference image '20250921_052737_steve.png', is seen entering the village depicted in '20250921_052737_village.jpg'. He's carrying a small basket. The village is bustling with activity; people are walking around, and a few children are playing near a fountain. The overall lighting is bright and sunny, mimicking the reference image's lighting.  Steve is positioned slightly off-center, walking towards the center of the village. The background should accurately reflect the village's architecture and overall feel from the reference image."
+    },
+    {
+      "panel_number": 2,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Steve is now laughing, interacting with a group of villagers (similar art style to the reference image). He's showing them something from his basket. The focus is on Steve and the villagers, slightly blurred background still shows the village's marketplace atmosphere.  The lighting and overall color palette remain consistent with the first panel. Steve's expression and body language should convey happiness and engagement."
+    },
+    {
+      "panel_number": 3,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Slightly low angle",
+      "description": "Steve is seated at a table outside a tavern, enjoying a drink (a mug, perhaps).  The background still shows the village square. He's smiling, looking relaxed and happy. This shot focuses on Steve's relaxed demeanor. The lighting remains consistent with previous panels, creating a warm and inviting atmosphere.  The camera angle slightly elevates Steve, making him appear more prominent."
+    },
+    {
+      "panel_number": 4,
+      "shot_type": "Wide Shot",
+      "camera_angle": "Eye-level",
+      "description": "Steve is leaving the village, walking away from the camera with his basket.  The sun is setting, casting a warm golden light on the village.  The same village from the reference image is visible, but now with a softer, more subdued lighting. Steve's posture conveys contentment. The overall scene emphasizes the peaceful end to a fun-filled day."
+    }
+  ],
+  "images": [
+    "storyboard_images/panel_1.png",
+    "storyboard_images/panel_2.png",
+    "storyboard_images/panel_3.png",
+    "storyboard_images/panel_4.png"
+  ],
+  "reference_images": [
+    "uploads/20250921_052737_steve.png",
+    "uploads/20250921_052737_village.jpg"
+  ],
+  "session_id": "9a84fbc5-22ff-4b74-9d70-c79a3adb6696",
+  "timestamp": "2025-09-21T05:29:01.858848"
+}
