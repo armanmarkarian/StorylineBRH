@@ -65,44 +65,27 @@ export default function Home() {
 
   const features = [
     {
-      title: "AI-Powered Generation",
-      description: "Transform your ideas into professional storyboards using advanced AI technology.",
-      image: "🎨"
+      title: "Upload character and scene assets",
+      description: "Start your workflow by uploading your character designs, sprites, textures, or environmental samples. Instantly see your assets readied for storyboard generation.",
+      image: "📁"
     },
     {
-      title: "Rapid Iteration",
-      description: "Create multiple versions quickly and refine your vision with instant feedback.",
-      image: "⚡"
-    },
-    {
-      title: "Professional Quality",
-      description: "Generate cinematic-quality storyboards that meet industry standards.",
+      title: "Prompt and generate storyboards",
+      description: "Enter a text prompt to describe the scene. Our AI creates 4, 8, or 12 cinematic storyboard images in a node-based open layout, each with a two-sentence caption: first provides camera/technical details, second describes the shot.",
       image: "🎬"
     },
     {
-      title: "Custom Styling",
-      description: "Upload reference images to guide the AI and maintain your unique visual style.",
-      image: "🎭"
-    },
-    {
-      title: "Flexible Scenes",
-      description: "Choose from 4, 8, or 12 scenes to match your project's complexity.",
-      image: "📽️"
-    },
-    {
-      title: "Export Ready",
-      description: "Download high-resolution images ready for presentations and production.",
-      image: "📤"
+      title: "Edit, reorder, and export",
+      description: "Easily re-prompt to revise individual images, rearrange storyboards for alternative flows, and export your work as JPEG or PNG. Tailored for rapid iteration.",
+      image: "✏️"
     }
   ]
 
   const featureIcons = [
-    { icon: Upload, label: "Asset Upload" },
+    { icon: Upload, label: "Asset upload" },
     { icon: Zap, label: "Rapid AI" },
     { icon: Layers, label: "Node-based UI" },
-    { icon: Download, label: "Export All" },
-    { icon: ImageIcon, label: "High Quality" },
-    { icon: Film, label: "Cinematic" }
+    { icon: Download, label: "Export all" }
   ]
 
   const pricingPlans = [
@@ -111,41 +94,36 @@ export default function Home() {
       price: "$0",
       period: "forever",
       features: [
-        "4 scenes per storyboard",
-        "Basic AI generation",
-        "Standard quality exports",
-        "Community support"
+        "Unlimited in-app use",
+        "No exports",
+        "Try the workflow"
       ],
-      popular: false
+      popular: false,
+      buttonText: "Start Your Story"
     },
     {
-      name: "Pro",
+      name: "Personal",
       price: "$12",
       period: "month",
       features: [
-        "Up to 12 scenes per storyboard",
-        "Advanced AI generation",
-        "High-resolution exports",
-        "Reference image uploads",
-        "Priority support",
-        "Custom styling options"
+        "100 exports/month",
+        "Unlimited generations",
+        "Personal projects"
       ],
-      popular: true
+      popular: true,
+      buttonText: "Upgrade"
     },
     {
-      name: "Studio",
+      name: "Professional",
       price: "$36",
       period: "month",
       features: [
-        "Unlimited scenes",
-        "Premium AI models",
-        "4K export quality",
-        "Batch processing",
-        "API access",
-        "White-label options",
-        "Dedicated support"
+        "Small business teams",
+        "Faster ideation",
+        "Unlimited generations"
       ],
-      popular: false
+      popular: false,
+      buttonText: "Upgrade Harder"
     }
   ]
 
@@ -163,7 +141,18 @@ export default function Home() {
                 StoryLine
               </h1>
             </div>
-            <ThemeToggle />
+            <div className="flex items-center gap-3">
+              <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
+                Try
+              </button>
+              <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
+                Us
+              </button>
+              <button className="px-4 py-2 text-sm font-medium bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors">
+                Sign Up
+              </button>
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </header>
@@ -171,133 +160,119 @@ export default function Home() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero Section */}
-        <section className="text-center py-16 space-y-6">
-          <div className="space-y-4">
-            <p className="text-orange-500 font-medium text-lg">tell your tale</p>
+        <section className="py-16 space-y-8">
+          <div className="space-y-6">
             <h1 className="text-6xl md:text-7xl font-bold text-gray-900 dark:text-white">
-              StoryLine<sup className="text-2xl">®</sup>
+              StoryLine<sup className="text-4xl md:text-5xl">®</sup>
             </h1>
             <h2 className="text-2xl md:text-3xl font-semibold text-gray-800 dark:text-gray-200">
               Create. Direct. Iterate.
             </h2>
-            <p className="text-lg text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
-              Storyboarding powered by AI, Built for game design.
+            <p className="text-lg text-gray-500 dark:text-gray-400 max-w-2xl">
+              Storyboarding powered by AI, built for game design.
             </p>
           </div>
         </section>
 
-        {/* Storyboard Prompt Section */}
-        <section className="py-16 space-y-8">
-          <div className="text-center space-y-4">
-            <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
-              Start Your Story
-            </h3>
-            <p className="text-lg text-gray-600 dark:text-gray-400">
-              Describe your scene and let AI bring it to life
-            </p>
-          </div>
-
-          <div className="max-w-4xl mx-auto space-y-6">
-            {/* Error Message */}
-            {error && (
-              <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-                <p className="text-red-800 dark:text-red-200 text-sm">{error}</p>
+        {/* Main Content Area */}
+        <section className="py-16">
+          <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-12 min-h-[400px] flex items-center justify-center">
+            <div className="text-center space-y-8">
+              {/* Geometric Logo Placeholder */}
+              <div className="flex justify-center space-x-4">
+                <div className="w-16 h-16 bg-white dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 bg-gray-300 dark:bg-gray-500 rounded"></div>
+                </div>
+                <div className="w-16 h-16 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center">
+                  <div className="w-8 h-8 bg-gray-300 dark:bg-gray-500 rounded-full"></div>
+                </div>
+                <div className="w-16 h-16 bg-white dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 bg-gray-300 dark:bg-gray-500 transform rotate-45"></div>
+                </div>
               </div>
-            )}
+              
+              {/* Storyboard Prompt Section */}
+              <div className="max-w-2xl mx-auto space-y-6">
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  Tell Your Tale
+                </h3>
 
-            {/* Storyboard Prompt */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Wand2 className="h-5 w-5 text-orange-500" />
-                <h4 className="text-lg font-semibold">Scene Description</h4>
-              </div>
-              <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Describe your scene... (e.g., 'A young detective discovers a mysterious letter in an old library, leading to a thrilling chase through the city streets')"
-                className="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 resize-none"
-                rows={4}
-                disabled={isGenerating}
-              />
-            </div>
-
-            {/* Reference Images */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Upload className="h-5 w-5 text-orange-500" />
-                <h4 className="text-lg font-semibold">Reference Images (Optional)</h4>
-              </div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Upload reference images to guide the style and composition of your storyboard.
-              </p>
-              <ImageUpload 
-                onImagesChange={setReferenceImages}
-                maxImages={5}
-                disabled={isGenerating}
-              />
-            </div>
-
-            {/* Scene Selector */}
-            <SceneSelector 
-              selectedScenes={selectedScenes}
-              onScenesChange={setSelectedScenes}
-              disabled={isGenerating}
-            />
-
-            {/* Generate Button */}
-            <div className="flex justify-center pt-4">
-              <button
-                onClick={handleGenerate}
-                disabled={isGenerating || !prompt.trim()}
-                className="inline-flex items-center gap-2 px-8 py-4 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors"
-              >
-                {isGenerating ? (
-                  <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Wand2 className="h-5 w-5" />
-                    Generate Storyboard
-                  </>
+                {/* Error Message */}
+                {error && (
+                  <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                    <p className="text-red-800 dark:text-red-200 text-sm">{error}</p>
+                  </div>
                 )}
-              </button>
-            </div>
 
-            {/* Backend Status */}
-            <div className="text-center">
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Make sure the backend server is running on{' '}
-                <code className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs">
-                  http://localhost:8000
-                </code>
-              </p>
+                {/* Storyboard Prompt */}
+                <div className="space-y-4">
+                  <textarea
+                    value={prompt}
+                    onChange={(e) => setPrompt(e.target.value)}
+                    placeholder="Describe your scene... (e.g., 'A young detective discovers a mysterious letter in an old library, leading to a thrilling chase through the city streets')"
+                    className="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 resize-none"
+                    rows={4}
+                    disabled={isGenerating}
+                  />
+                </div>
+
+                {/* Reference Images */}
+                <div className="space-y-4">
+                  <ImageUpload 
+                    onImagesChange={setReferenceImages}
+                    maxImages={5}
+                    disabled={isGenerating}
+                  />
+                </div>
+
+                {/* Scene Selector */}
+                <SceneSelector 
+                  selectedScenes={selectedScenes}
+                  onScenesChange={setSelectedScenes}
+                  disabled={isGenerating}
+                />
+
+                {/* Generate Button */}
+                <div className="flex justify-center pt-4">
+                  <button
+                    onClick={handleGenerate}
+                    disabled={isGenerating || !prompt.trim()}
+                    className="inline-flex items-center gap-2 px-8 py-4 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Wand2 className="h-5 w-5" />
+                        Generate Storyboard
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
         {/* Features Grid */}
         <section className="py-16">
-          <div className="text-center space-y-4 mb-12">
-            <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
-              Powerful Features
-            </h3>
-            <p className="text-lg text-gray-600 dark:text-gray-400">
-              Everything you need to create professional storyboards
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             {features.map((feature, index) => (
-              <div key={index} className="text-center space-y-4 p-6 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-orange-300 dark:hover:border-orange-600 transition-colors">
-                <div className="text-4xl">{feature.image}</div>
-                <h4 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  {feature.title}
-                </h4>
-                <p className="text-gray-600 dark:text-gray-400">
-                  {feature.description}
-                </p>
+              <div key={index} className="space-y-6">
+                <div className="space-y-4">
+                  <h4 className="text-xl font-bold text-gray-900 dark:text-white">
+                    {feature.title}
+                  </h4>
+                  <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+                    {feature.description}
+                  </p>
+                </div>
+                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-8 min-h-[200px] flex items-center justify-center">
+                  <div className="text-6xl">{feature.image}</div>
+                </div>
               </div>
             ))}
           </div>
@@ -308,8 +283,8 @@ export default function Home() {
           <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12">
             {featureIcons.map((item, index) => (
               <div key={index} className="flex flex-col items-center space-y-2">
-                <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
-                  <item.icon className="h-6 w-6 text-orange-600 dark:text-orange-400" />
+                <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                  <item.icon className="h-6 w-6 text-gray-600 dark:text-gray-400" />
                 </div>
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   {item.label}
@@ -323,30 +298,22 @@ export default function Home() {
         <section className="py-16">
           <div className="text-center space-y-4 mb-12">
             <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
-              Choose Your Plan
+              Pricing
             </h3>
             <p className="text-lg text-gray-600 dark:text-gray-400">
-              Start free, upgrade when you're ready
+              Pick your plan.
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
             {pricingPlans.map((plan, index) => (
-              <div key={index} className={`relative p-8 rounded-lg border-2 transition-all ${
+              <div key={index} className={`relative p-8 rounded-lg border transition-all ${
                 plan.popular 
                   ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/20' 
                   : 'border-gray-200 dark:border-gray-700 hover:border-orange-300 dark:hover:border-orange-600'
               }`}>
-                {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-orange-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-                      Most Popular
-                    </span>
-                  </div>
-                )}
-                
-                <div className="text-center space-y-4">
-                  <h4 className="text-2xl font-bold text-gray-900 dark:text-white">
+                <div className="text-center space-y-6">
+                  <h4 className="text-lg font-medium text-gray-600 dark:text-gray-400">
                     {plan.name}
                   </h4>
                   <div className="space-y-1">
@@ -372,9 +339,9 @@ export default function Home() {
                   <button className={`w-full py-3 px-6 rounded-lg font-semibold transition-colors ${
                     plan.popular
                       ? 'bg-orange-500 hover:bg-orange-600 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white'
+                      : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100'
                   }`}>
-                    {plan.name === 'Free' ? 'Get Started' : 'Choose Plan'}
+                    {plan.buttonText}
                   </button>
                 </div>
               </div>
@@ -390,17 +357,14 @@ export default function Home() {
                 Become a Storyteller
               </h3>
               <p className="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-                Our AI-powered platform transforms your creative vision into professional storyboards. 
-                Simply describe your scene, upload reference images, and watch as our advanced algorithms 
-                generate cinematic-quality storyboards in minutes. Perfect for game developers, filmmakers, 
-                and creative professionals who need to visualize their stories quickly and effectively.
+                Upload your character, sprite, and environment assets and enter creative prompts. Storyline generates detailed storyboard images featuring a camera setup, a technical note, and a scene description. Our workflow offers full creative control through editing, reordering, and exporting.
               </p>
             </div>
             
             <div className="max-w-4xl mx-auto">
-              <div className="aspect-video bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30 rounded-lg flex items-center justify-center">
+              <div className="aspect-video bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
                 <div className="text-center space-y-4">
-                  <Star className="h-16 w-16 text-orange-500 mx-auto" />
+                  <Star className="h-16 w-16 text-gray-400 mx-auto" />
                   <p className="text-xl font-semibold text-gray-700 dark:text-gray-300">
                     Example Storyboard Coming Soon
                   </p>
@@ -417,8 +381,32 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-gray-200 dark:border-gray-700 mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center text-gray-600 dark:text-gray-400">
-            <p>Powered by AI • Built with Next.js and Tailwind CSS</p>
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <div className="flex space-x-2">
+                <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded"></div>
+                <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
+                <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded transform rotate-45"></div>
+              </div>
+            </div>
+            <div className="flex space-x-8">
+              <div className="space-y-2">
+                <h4 className="font-semibold text-gray-900 dark:text-white">Product</h4>
+                <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
+                  <div>Features</div>
+                  <div>How It Works</div>
+                  <div>Pricing</div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <h4 className="font-semibold text-gray-900 dark:text-white">Company</h4>
+                <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
+                  <div>About</div>
+                  <div>Blog</div>
+                  <div>Contact</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </footer>
