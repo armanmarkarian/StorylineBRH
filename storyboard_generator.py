@@ -11,6 +11,7 @@ load_dotenv()
 import os
 import json
 import base64
+import time
 from typing import List, Dict, Optional
 import google.generativeai as genai
 
@@ -83,66 +84,88 @@ Return as JSON array with {num_panels} panels."""
             return self._create_fallback_panels(user_prompt, num_panels)
     
     def _generate_images(self, panels: List[Dict], reference_images: List[str] = None) -> List[str]:
-        """Generate images for all panels in a single API call using Gemini 2.5 Flash Image Preview."""
+        """Generate images for each panel with rate limiting and retry logic."""
         
-        print(f"  🎨 Generating all {len(panels)} images in a single request...")
-        
-        # Create a comprehensive prompt for all panels
-        all_panels_prompt = f"Generate {len(panels)} storyboard images. Each image should be high quality, detailed, and cinematic. Here are the specifications for each panel:\n\n"
+        print(f"  🎨 Generating {len(panels)} images with rate limiting...")
+        images = []
         
         for i, panel in enumerate(panels):
-            all_panels_prompt += f"Panel {i+1}: {panel['description']}, {panel['shot_type']}, {panel['camera_angle']}\n"
-        
-        # Add reference image context
-        if reference_images:
-            all_panels_prompt += f"\nMaintain consistency with these reference images: {', '.join([os.path.basename(img) for img in reference_images])}"
-        
-        try:
-            # Prepare content with reference images
-            content_parts = [all_panels_prompt]
+            print(f"  🎨 Generating image {i+1}/{len(panels)}...")
             
-            # Add reference images to the content
+            # Create prompt for this specific panel
+            image_prompt = f"{panel['description']}, {panel['shot_type']}, {panel['camera_angle']}, high quality, detailed, cinematic"
+            
+            # Add reference image context
             if reference_images:
-                for ref_img in reference_images:
-                    if os.path.exists(ref_img):
-                        with open(ref_img, 'rb') as f:
-                            image_data = base64.b64encode(f.read()).decode()
-                            content_parts.append({
-                                "mime_type": "image/png",
-                                "data": image_data
-                            })
+                image_prompt += f", consistent with reference images: {', '.join([os.path.basename(img) for img in reference_images])}"
             
-            # Generate all images in one request
-            response = self.image_model.generate_content(
-                content_parts,
-                generation_config={
-                    "response_modalities": ["TEXT", "IMAGE"]
-                }
-            )
+            # Try to generate image with retry logic
+            success = False
+            max_retries = 3
+            retry_delay = 2  # Start with 2 seconds
             
-            # Extract all image data
-            images = []
-            if response.candidates and response.candidates[0].content.parts:
-                image_count = 0
-                for part in response.candidates[0].content.parts:
-                    if hasattr(part, 'inline_data') and part.inline_data:
-                        # Save image
-                        image_path = self._save_image(part.inline_data.data, f"panel_{image_count+1}")
-                        images.append(image_path)
-                        print(f"    ✅ Saved: {image_path}")
-                        image_count += 1
-                
-                # Fill remaining slots with None if we didn't get enough images
-                while len(images) < len(panels):
-                    print(f"    ⚠️ No image generated for panel {len(images)+1}")
-                    images.append(None)
-            else:
-                print(f"    ⚠️ No response received")
-                images = [None] * len(panels)
-                
-        except Exception as e:
-            print(f"    ❌ Error generating images: {e}")
-            images = [None] * len(panels)
+            for attempt in range(max_retries):
+                try:
+                    # Prepare content with reference images
+                    content_parts = [image_prompt]
+                    
+                    # Add reference images to the content
+                    if reference_images:
+                        for ref_img in reference_images:
+                            if os.path.exists(ref_img):
+                                with open(ref_img, 'rb') as f:
+                                    image_data = base64.b64encode(f.read()).decode()
+                                    content_parts.append({
+                                        "mime_type": "image/png",
+                                        "data": image_data
+                                    })
+                    
+                    # Generate image
+                    response = self.image_model.generate_content(
+                        content_parts,
+                        generation_config={
+                            "response_modalities": ["TEXT", "IMAGE"]
+                        }
+                    )
+                    
+                    # Extract image data
+                    if response.candidates and response.candidates[0].content.parts:
+                        for part in response.candidates[0].content.parts:
+                            if hasattr(part, 'inline_data') and part.inline_data:
+                                # Save image
+                                image_path = self._save_image(part.inline_data.data, f"panel_{i+1}")
+                                images.append(image_path)
+                                print(f"    ✅ Saved: {image_path}")
+                                success = True
+                                break
+                    
+                    if success:
+                        break
+                    else:
+                        print(f"    ⚠️ No image generated for panel {i+1}, attempt {attempt+1}")
+                        
+                except Exception as e:
+                    error_msg = str(e).lower()
+                    if "quota" in error_msg or "rate" in error_msg or "limit" in error_msg:
+                        print(f"    ⚠️ Rate limit hit for panel {i+1}, attempt {attempt+1}: {e}")
+                        if attempt < max_retries - 1:
+                            print(f"    ⏳ Waiting {retry_delay} seconds before retry...")
+                            time.sleep(retry_delay)
+                            retry_delay *= 2  # Exponential backoff
+                        else:
+                            print(f"    ❌ Max retries reached for panel {i+1}")
+                    else:
+                        print(f"    ❌ Error generating image {i+1}: {e}")
+                        break
+            
+            if not success:
+                images.append(None)
+                print(f"    ❌ Failed to generate image for panel {i+1}")
+            
+            # Add delay between requests to avoid rate limiting
+            if i < len(panels) - 1:  # Don't wait after the last image
+                print(f"    ⏳ Waiting 3 seconds before next request...")
+                time.sleep(3)
         
         return images
     
