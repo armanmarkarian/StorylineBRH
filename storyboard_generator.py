@@ -143,27 +143,15 @@ Return as JSON array with {num_panels} panels."""
                         if hasattr(part, 'inline_data') and part.inline_data:
                             print(f"    🔍 Found inline_data, MIME type: {getattr(part.inline_data, 'mime_type', 'unknown')}")
                             
-                            # Try different ways to access the data
-                            try:
-                                # Method 1: Direct access
-                                image_data = part.inline_data.data
-                                print(f"    🔍 Method 1 - Direct access: {len(image_data)} chars")
-                            except:
-                                try:
-                                    # Method 2: Get as bytes
-                                    image_data = part.inline_data.data.encode('utf-8')
-                                    print(f"    🔍 Method 2 - As bytes: {len(image_data)} bytes")
-                                except:
-                                    # Method 3: Try different attribute
-                                    image_data = getattr(part.inline_data, 'data', None)
-                                    print(f"    🔍 Method 3 - Getattr: {len(image_data) if image_data else 'None'}")
+                            # Get the image data
+                            image_data = part.inline_data.data
+                            print(f"    🔍 Image data: {len(image_data)} chars")
                             
-                            if image_data:
-                                image_path = self._save_image(image_data, f"panel_{i+1}")
-                                if image_path:
-                                    images.append(image_path)
-                                    print(f"    ✅ Saved: {image_path}")
-                                    break
+                            image_path = self._save_image(image_data, f"panel_{i+1}")
+                            if image_path:
+                                images.append(image_path)
+                                print(f"    ✅ Saved: {image_path}")
+                                break
                     else:
                         images.append(None)
                         print(f"    ❌ No image in response")
@@ -224,6 +212,7 @@ Return as JSON array with {num_panels} panels."""
                     print(f"    ⚠️ Unknown format, saving as PNG")
                     file_path = f"storyboard_images/{filename}.png"
                 
+                # Write the decoded bytes (not the string) to the file
                 with open(file_path, 'wb') as f:
                     f.write(decoded_data)
                 
