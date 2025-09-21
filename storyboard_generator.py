@@ -128,16 +128,34 @@ Return as JSON array with {num_panels} panels."""
                         }
                     )
                     
+                    # Debug: Print response structure
+                    print(f"    🔍 Response has {len(response.candidates) if response.candidates else 0} candidates")
+                    if response.candidates:
+                        print(f"    🔍 First candidate has {len(response.candidates[0].content.parts) if response.candidates[0].content.parts else 0} parts")
+                    
                     # Extract image data
                     if response.candidates and response.candidates[0].content.parts:
-                        for part in response.candidates[0].content.parts:
+                        for part_idx, part in enumerate(response.candidates[0].content.parts):
+                            print(f"    🔍 Part {part_idx}: type={type(part).__name__}")
                             if hasattr(part, 'inline_data') and part.inline_data:
+                                # Debug: Print image data info
+                                image_data = part.inline_data.data
+                                print(f"    📊 Image data length: {len(image_data)} characters")
+                                print(f"    📊 MIME type: {part.inline_data.mime_type}")
+                                
                                 # Save image
-                                image_path = self._save_image(part.inline_data.data, f"panel_{i+1}")
-                                images.append(image_path)
-                                print(f"    ✅ Saved: {image_path}")
-                                success = True
-                                break
+                                image_path = self._save_image(image_data, f"panel_{i+1}")
+                                if image_path:
+                                    images.append(image_path)
+                                    print(f"    ✅ Saved: {image_path}")
+                                    success = True
+                                    break
+                                else:
+                                    print(f"    ❌ Failed to save image for panel {i+1}")
+                            elif hasattr(part, 'text'):
+                                print(f"    📝 Text part: {part.text[:100]}...")
+                            else:
+                                print(f"    ❓ Unknown part type: {dir(part)}")
                     
                     if success:
                         break
@@ -175,12 +193,41 @@ Return as JSON array with {num_panels} panels."""
         # Create output directory
         os.makedirs("storyboard_images", exist_ok=True)
         
-        # Save image
-        file_path = f"storyboard_images/{filename}.png"
-        with open(file_path, 'wb') as f:
-            f.write(base64.b64decode(image_data))
-        
-        return file_path
+        try:
+            # Decode base64 data
+            decoded_data = base64.b64decode(image_data)
+            print(f"    📊 Decoded image size: {len(decoded_data)} bytes")
+            
+            # Try to determine file extension from data
+            file_extension = ".png"  # Default to PNG
+            
+            # Check for common image format headers
+            if decoded_data.startswith(b'\xff\xd8\xff'):
+                file_extension = ".jpg"
+            elif decoded_data.startswith(b'\x89PNG'):
+                file_extension = ".png"
+            elif decoded_data.startswith(b'RIFF') and b'WEBP' in decoded_data[:12]:
+                file_extension = ".webp"
+            
+            # Save image
+            file_path = f"storyboard_images/{filename}{file_extension}"
+            with open(file_path, 'wb') as f:
+                f.write(decoded_data)
+            
+            print(f"    📊 Saved as: {file_extension}")
+            return file_path
+            
+        except Exception as e:
+            print(f"    ❌ Error saving image: {e}")
+            # Fallback: save as PNG anyway
+            file_path = f"storyboard_images/{filename}.png"
+            try:
+                with open(file_path, 'wb') as f:
+                    f.write(base64.b64decode(image_data))
+                return file_path
+            except Exception as e2:
+                print(f"    ❌ Fallback save also failed: {e2}")
+                return None
     
     def _create_fallback_panels(self, user_prompt: str, num_panels: int) -> List[Dict]:
         """Create fallback panels if JSON parsing fails."""
