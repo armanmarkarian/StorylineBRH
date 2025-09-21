@@ -20,7 +20,9 @@ class StoryboardGenerator:
         """Initialize with Gemini API key."""
         genai.configure(api_key=api_key)
         self.text_model = genai.GenerativeModel('gemini-1.5-flash')
+        # Only gemini-2.5-flash-image-preview can generate images
         self.image_model = genai.GenerativeModel('gemini-2.5-flash-image-preview')
+        print("Using gemini-2.5-flash-image-preview for image generation")
         
     def create_storyboard(self, user_prompt: str, num_panels: int = 4, 
                          reference_images: List[str] = None) -> Dict:
@@ -110,7 +112,7 @@ Return as JSON array with {num_panels} panels."""
                                     "data": image_data
                                 })
                 
-                # Generate image
+                # Generate image with the correct model
                 response = self.image_model.generate_content(
                     content_parts,
                     generation_config={
@@ -172,66 +174,26 @@ Return as JSON array with {num_panels} panels."""
     def _save_image(self, image_data: str, filename: str) -> str:
         """Save base64 image data to file."""
         
-        try:
-            # Create output directory
-            os.makedirs("storyboard_images", exist_ok=True)
-            
-            # Debug: Check the image data
-            print(f"    🔍 Image data length: {len(image_data)} characters")
-            
-            # The issue is that the base64 data might be corrupted or truncated
-            # Let's try to handle this more carefully
-            
-            # Clean the base64 data - remove any whitespace or newlines
-            clean_data = image_data.strip().replace('\n', '').replace('\r', '').replace(' ', '')
-            print(f"    🔍 Cleaned data length: {len(clean_data)} characters")
-            
-            # Try to decode with padding if needed
-            try:
-                # Add padding if needed
-                missing_padding = len(clean_data) % 4
-                if missing_padding:
-                    clean_data += '=' * (4 - missing_padding)
-                
-                decoded_data = base64.b64decode(clean_data)
-                print(f"    🔍 Decoded size: {len(decoded_data)} bytes")
-                
-                # Check if it looks like a valid image
-                if len(decoded_data) < 1000:  # Increased threshold
-                    print(f"    ⚠️ Image data is too small: {len(decoded_data)} bytes")
-                    return None
-                
-                # Check for valid image headers
-                if decoded_data.startswith(b'\x89PNG'):
-                    print(f"    📊 Detected PNG format")
-                    file_path = f"storyboard_images/{filename}.png"
-                elif decoded_data.startswith(b'\xff\xd8\xff'):
-                    print(f"    📊 Detected JPEG format")
-                    file_path = f"storyboard_images/{filename}.jpg"
-                else:
-                    print(f"    ⚠️ Unknown format, saving as PNG")
-                    file_path = f"storyboard_images/{filename}.png"
-                
-                # Write the decoded bytes (not the string) to the file
-                with open(file_path, 'wb') as f:
-                    f.write(decoded_data)
-                
-                # Verify file was created
-                if os.path.exists(file_path):
-                    file_size = os.path.getsize(file_path)
-                    print(f"    ✅ Saved: {file_path} ({file_size} bytes)")
-                    return file_path
-                else:
-                    print(f"    ❌ File was not created")
-                    return None
-                    
-            except Exception as decode_error:
-                print(f"    ❌ Base64 decode error: {decode_error}")
-                return None
-            
-        except Exception as e:
-            print(f"    ❌ Save error: {e}")
-            return None
+        # Create output directory
+        os.makedirs("storyboard_images", exist_ok=True)
+        
+        # Clean and decode the base64 data
+        clean_data = image_data.strip().replace('\n', '').replace('\r', '').replace(' ', '')
+        
+        # Add padding if needed
+        missing_padding = len(clean_data) % 4
+        if missing_padding:
+            clean_data += '=' * (4 - missing_padding)
+        
+        # Decode and save
+        decoded_data = base64.b64decode(clean_data)
+        file_path = f"storyboard_images/{filename}.png"
+        
+        with open(file_path, 'wb') as f:
+            f.write(decoded_data)
+        
+        print(f"    ✅ Saved: {file_path} ({len(decoded_data)} bytes)")
+        return file_path
     
     def _create_fallback_panels(self, user_prompt: str, num_panels: int) -> List[Dict]:
         """Create fallback panels if JSON parsing fails."""
