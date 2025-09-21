@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Wand2, Upload, Film, Palette, Zap, Layers, Download, Image as ImageIcon, Check, Star } from 'lucide-react'
+import { Wand2, Upload, Film, Palette, Zap, Layers, Download, Image as ImageIcon, Check, Star, Gamepad2, Joystick, Trophy } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ImageUpload } from '@/components/ImageUpload'
 import { SceneSelector } from '@/components/SceneSelector'
@@ -84,7 +84,6 @@ export default function Home() {
   const featureIcons = [
     { icon: Upload, label: "Asset upload" },
     { icon: Zap, label: "Rapid AI" },
-    { icon: Layers, label: "Node-based UI" },
     { icon: Download, label: "Export all" }
   ]
 
@@ -141,18 +140,7 @@ export default function Home() {
                 Storyline
               </h1>
             </div>
-            <div className="flex items-center gap-3">
-              <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
-                Try
-              </button>
-              <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
-                Us
-              </button>
-              <button className="px-4 py-2 text-sm font-medium bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors">
-                Sign Up
-              </button>
-              <ThemeToggle />
-            </div>
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -372,10 +360,10 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
-              <div className="flex space-x-2">
-                <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded"></div>
-                <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
-                <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded transform rotate-45"></div>
+              <div className="flex space-x-3">
+                <Gamepad2 className="w-8 h-8 text-gray-400" />
+                <Joystick className="w-8 h-8 text-gray-400" />
+                <Trophy className="w-8 h-8 text-gray-400" />
               </div>
             </div>
             <div className="flex space-x-8">
