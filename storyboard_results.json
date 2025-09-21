@@ -1,0 +1,39 @@
+{
+  "prompt": "Steve is having a fun day at the village. He and the villagers are playing hide and seek.",
+  "panels": [
+    {
+      "panel": 1,
+      "shot_type": "Wide Shot",
+      "camera_angle": "High angle",
+      "description": "High angle wide shot of the village (village.jpg), showing the thatched roofs and cobblestone streets. Steve (steve.png), a young man with bright clothing, is partially hidden behind a large, overflowing flower barrel near the village well.  Other villagers, styled similarly to the reference image (village.jpg) in terms of clothing and overall aesthetic, are visible, some looking around playfully, others peeking from behind buildings. The overall tone is bright and sunny."
+    },
+    {
+      "panel": 2,
+      "shot_type": "Medium Shot",
+      "camera_angle": "Eye-level",
+      "description": "Eye-level medium shot focusing on Steve (steve.png), who is slightly peeking from behind the flower barrel.  He's grinning mischievously.  A young villager girl (similar style to those in village.jpg) is seen searching nearby, her brow furrowed in concentration. The background is blurred but still shows the vibrant village atmosphere (village.jpg)."
+    },
+    {
+      "panel": 3,
+      "shot_type": "Close-up",
+      "camera_angle": "Low angle",
+      "description": "Close-up shot from a low angle, looking up at a villager (similar style to those in village.jpg) who has just spotted Steve (steve.png). The villager's eyes are wide with surprise and amusement. Steve's face is partially visible, still maintaining a playful expression. The focus is on their surprised and happy reactions."
+    },
+    {
+      "panel": 4,
+      "shot_type": "Wide Shot",
+      "camera_angle": "Eye-level",
+      "description": "Eye-level wide shot of Steve (steve.png) and the villagers (similar style to those in village.jpg) laughing together in the village square.  Everyone is relaxed and happy, emphasizing the fun and playful atmosphere. The village setting (village.jpg) is clearly visible, filled with bright sunlight. Steve is now clearly visible and running playfully towards the group."
+    }
+  ],
+  "images": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "reference_images": [
+    "steve.png",
+    "village.jpg"
+  ]
+}
