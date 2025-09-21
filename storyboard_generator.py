@@ -20,9 +20,7 @@ class StoryboardGenerator:
         """Initialize with Gemini API key."""
         genai.configure(api_key=api_key)
         self.text_model = genai.GenerativeModel('gemini-1.5-flash')
-        # Only gemini-2.5-flash-image-preview can generate images
         self.image_model = genai.GenerativeModel('gemini-2.5-flash-image-preview')
-        print("Using gemini-2.5-flash-image-preview for image generation")
         
     def create_storyboard(self, user_prompt: str, num_panels: int = 4, 
                          reference_images: List[str] = None) -> Dict:
@@ -112,7 +110,7 @@ Return as JSON array with {num_panels} panels."""
                                     "data": image_data
                                 })
                 
-                # Generate image with the correct model
+                # Generate image
                 response = self.image_model.generate_content(
                     content_parts,
                     generation_config={
@@ -120,36 +118,11 @@ Return as JSON array with {num_panels} panels."""
                     }
                 )
                 
-                # Debug: Check response structure
-                print(f"    🔍 Response type: {type(response)}")
-                print(f"    🔍 Has candidates: {hasattr(response, 'candidates')}")
-                if hasattr(response, 'candidates') and response.candidates:
-                    print(f"    🔍 Number of candidates: {len(response.candidates)}")
-                    print(f"    🔍 First candidate type: {type(response.candidates[0])}")
-                    if hasattr(response.candidates[0], 'content'):
-                        print(f"    🔍 Content type: {type(response.candidates[0].content)}")
-                        if hasattr(response.candidates[0].content, 'parts'):
-                            print(f"    🔍 Number of parts: {len(response.candidates[0].content.parts)}")
-                            for j, part in enumerate(response.candidates[0].content.parts):
-                                print(f"    🔍 Part {j}: {type(part)}")
-                                print(f"    🔍 Part {j} attributes: {[attr for attr in dir(part) if not attr.startswith('_')]}")
-                                if hasattr(part, 'inline_data'):
-                                    print(f"    🔍 Part {j} has inline_data: {part.inline_data is not None}")
-                                    if part.inline_data:
-                                        print(f"    🔍 Part {j} inline_data type: {type(part.inline_data)}")
-                                        print(f"    🔍 Part {j} inline_data attributes: {[attr for attr in dir(part.inline_data) if not attr.startswith('_')]}")
-                
                 # Extract and save image
                 if response.candidates and response.candidates[0].content.parts:
                     for part in response.candidates[0].content.parts:
                         if hasattr(part, 'inline_data') and part.inline_data:
-                            print(f"    🔍 Found inline_data, MIME type: {getattr(part.inline_data, 'mime_type', 'unknown')}")
-                            
-                            # Get the image data
-                            image_data = part.inline_data.data
-                            print(f"    🔍 Image data: {len(image_data)} chars")
-                            
-                            image_path = self._save_image(image_data, f"panel_{i+1}")
+                            image_path = self._save_image(part.inline_data.data, f"panel_{i+1}")
                             if image_path:
                                 images.append(image_path)
                                 print(f"    ✅ Saved: {image_path}")
@@ -192,7 +165,6 @@ Return as JSON array with {num_panels} panels."""
         with open(file_path, 'wb') as f:
             f.write(decoded_data)
         
-        print(f"    ✅ Saved: {file_path} ({len(decoded_data)} bytes)")
         return file_path
     
     def _create_fallback_panels(self, user_prompt: str, num_panels: int) -> List[Dict]:
